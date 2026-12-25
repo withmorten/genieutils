@@ -1,0 +1,589 @@
+# Tapsa's names on the left, the original names on the right.
+#
+# [Class] or [Class = Original_Class] starts a class, its members follow.
+# Everything that is not listed keeps Tapsa's name, which includes all fields
+# the original never had (Definitive Edition, Star Wars) and all paddings.
+#
+# Names marked with ~ are not original. They are used where Tapsa has one
+# member for what were several, so tile_req.first was tile_req1.
+
+[genie::DatFile]
+TerrainsUsed1 = terrain_size
+TerrainRestrictions = terrains
+PlayerColours = color_tables
+Sounds = sounds
+Graphics = sprites
+TerrainBlock = map
+RandomMaps = random_map
+Effects = effects
+UnitHeaders = tasks
+Civs = master_players
+Techs = tech_tree
+TechTree = tech_tree_help
+TimeSlice = time_slice
+UnitKillRate = unit_kill_rate
+UnitKillTotal = unit_kill_total
+UnitHitPointRate = unit_hit_point_rate
+UnitHitPointTotal = unit_hit_point_total
+RazingKillRate = razing_kill_rate
+RazingKillTotal = razing_kill_total
+
+[genie::Civ = RGE_Master_Player]
+PlayerType = type
+Name = name
+TechTreeID = tribe_effect
+TeamBonusID = team_effect
+Resources = attributes
+IconSet = culture
+Units = master_objects
+
+[genie::Graphic = RGE_Sprite]
+Name = name
+FileName = pict_name
+SLP = resource_id
+IsLoaded = loaded
+OldColorFlag = color_flag
+Layer = draw_level
+PlayerColor = color_table
+TransparentSelection = transparent_picking_flag
+Coordinates = box ~ box_x1, box_y1, box_x2, box_y2
+SoundID = main_sound
+AngleSoundsUsed = micro_man_sound
+FrameCount = frame_num
+AngleCount = facet_num
+SpeedMultiplier = base_speed
+FrameDuration = duration
+ReplayDelay = pause_between_loops
+SequenceType = flag
+ID = id
+MirroringMode = mirror_flag
+EditorFlag = editor_flag
+Deltas = draw_list
+AngleSounds = sound_list
+
+[genie::GraphicDelta = RGE_Picture_List]
+GraphicID = picture_num
+SpritePtr = sprite
+OffsetX = offset_x
+OffsetY = offset_y
+DisplayAngle = facet
+
+[genie::GraphicAngleSound = RGE_Sound_List]
+FrameNum = frame ~ frame[0]
+SoundID = sound ~ sound[0]
+FrameNum2 = frame2 ~ frame[1]
+SoundID2 = sound2 ~ sound[1]
+FrameNum3 = frame3 ~ frame[2]
+SoundID3 = sound3 ~ sound[2]
+
+[genie::PlayerColour = RGE_Color_Table]
+ID = id
+PlayerColorBase = ColorTransformBase
+UnitSelectionColor1 = SelectionColor1
+UnitSelectionColor2 = SelectionColor2
+MinimapColour = MiniMapColor1
+MinimapColor2 = MiniMapColor2
+MinimapColor3 = MiniMapColor3
+StatisticsText = reference_id
+Name = color_table_name
+ResourceID = resource_id
+Type = type
+
+[genie::Sound = RGE_Sound]
+ID = id
+PlayDelay = play_at_update_count
+CacheTime = cache_time
+Items = sounds
+
+[genie::SoundItem = RGE_Sound_Info]
+FileName = name
+ResourceID = resource_id
+Probability = percent
+Civilization = player_id
+IconSet = culture
+
+[genie::Effect = RGE_Effect]
+Name = name
+EffectCommands = effect_list
+
+[genie::EffectCommand = RGE_Effect_Command]
+Type = command
+A = change_num1
+B = change_num2
+C = change_num3
+D = change_amount
+
+[genie::Tech = Tech_Tree]
+RequiredTechs = pre_reqs
+ResourceCosts = attribute_cost ~ attribute, attribute_cost, attribute_used
+RequiredTechCount = pre_reqs_required
+Civ = pre_req_civ
+FullTechMode = pre_req_civ_ignore_full_tech_flag
+LanguageDLLName = string_id
+LanguageDLLDescription = string_id2
+EffectID = effect
+Type = track
+IconID = icon
+LanguageDLLHelp = help_string_id
+LanguageDLLTechTree = help_page_id
+Name = name
+
+# Shared by techs and units, which name the other two members differently:
+# LocationID is build_obj_id or id_of_building_obj,
+# QueueTime is research or build_pts_required.
+[genie::QueueLocation]
+ButtonID = button_location
+HotKeyID = hotkey_id
+
+[genie::ResourceUsage = Attribute_Cost]
+Type = type
+Amount = amount
+Flag = flag
+
+[genie::UnitHeader = RGE_Task_List]
+TaskList = list
+
+[genie::Task = RGE_Task]
+TaskType = task_type
+ID = id
+IsDefault = is_default
+ActionType = action_type
+ClassID = object_group
+UnitID = object_id
+TerrainID = terrain_id
+ResourceIn = attribute_type
+ResourceMultiplier = attribute_type2
+ResourceOut = attribute_type3
+UnusedResource = attribute_type4
+WorkValue1 = work_val1
+WorkValue2 = work_val2
+WorkRange = work_range
+AutoSearchTargets = search_flag
+SearchWaitTime = search_wait_time
+EnableTargeting = combat_level
+CombatLevelFlag = combat_level_flag
+GatherType = work_flag
+WorkFlag2 = work_flag2
+TargetDiplomacy = owner_type
+CarryCheck = holding_attr
+PickForConstruction = state_building
+MovingGraphicID = move_sprite
+ProceedingGraphicID = work_sprite
+WorkingGraphicID = work_sprite2
+CarryingGraphicID = carry_sprite
+ResourceGatheringSoundID = work_sound
+ResourceDepositSoundID = work_sound2
+
+[genie::Unit = RGE_Master_Static_Object]
+Type = master_type
+ID = id
+LanguageDLLName = string_id
+LanguageDLLCreation = string_id2
+Class = object_group
+StandingGraphic = sprite ~ sprite, sprite2
+DyingGraphic = death_sprite
+UndeadGraphic = undead_sprite
+UndeadMode = undead_flag
+HitPoints = hp
+LineOfSight = los
+GarrisonCapacity = obj_max
+CollisionSize = radius ~ radius_x, radius_y, radius_z
+TrainSound = created_sound
+DamageSound = damage_sound
+DeadUnitID = death_spawn_obj_id
+SortNumber = sort_number
+CanBeBuiltOn = can_be_built_on
+IconID = button_pict
+HideInEditor = hide_in_scenario_editor
+OldPortraitPict = portrait_pict
+Enabled = available
+Disabled = disabled
+PlacementSideTerrain = tile_req ~ tile_req1, tile_req2
+PlacementTerrain = center_tile_req ~ center_tile_req1, center_tile_req2
+ClearanceSize = construction_radius ~ construction_radius_x, construction_radius_y
+HillMode = elevation_flag
+FogVisibility = fog_flag
+TerrainRestriction = terrain
+FlyMode = movement_type
+ResourceCapacity = attribute_max_amount
+ResourceDecay = attribute_rot
+BlastDefenseLevel = area_effect_object_level
+CombatLevel = combat_level
+InteractionMode = select_level
+MinimapMode = map_draw_level
+InterfaceKind = unit_level
+MultipleAttributeMode = multiple_attribute_mod
+MinimapColor = map_color
+LanguageDLLHelp = help_string_id
+LanguageDLLHotKeyText = help_page_id
+Recyclable = recyclable
+EnableAutoGather = track_as_resource
+CreateDoppelgangerOnDeath = create_doppleganger_on_death
+ResourceGatherGroup = resource_group
+OcclusionMode = occlusion_flag
+ObstructionType = obstruction_type
+ObstructionClass = obstruction_class
+Trait = object_flags ~ the lowest byte, Civilization and Nothing are the rest
+SelectionEffect = draw_flag
+EditorSelectionColour = draw_color
+OutlineSize = outline_radius ~ outline_radius_x, outline_radius_y, outline_radius_z
+ResourceStorages = attribute_held ~ attribute_type_held, attribute_amount_held, attribute_flag
+DamageGraphics = damage_sprites
+SelectionSound = selected_sound
+DyingSound = death_sound
+OldAttackReaction = attack_reaction
+ConvertTerrain = convert_terrain_flag
+Name = name
+CopyID = copy_id
+BaseID = base_id
+Speed = speed
+DeadFish = Moving ~
+Bird = Action ~
+Type50 = Combat ~
+Projectile = Missile ~
+Creatable = Tribe_Combat ~
+Building = Tribe_Building ~
+
+[genie::UnitType]
+UT_EyeCandy = UT_Static ~
+UT_Trees = UT_Tribe_Tree ~
+UT_Flag = UT_Animated ~
+UT_25 = UT_Doppleganger ~
+UT_Dead_Fish = UT_Moving ~
+UT_Bird = UT_Action ~
+UT_Combatant = UT_Combat ~
+UT_Projectile = UT_Missile ~
+UT_Creatable = UT_Tribe_Combat ~
+UT_Building = UT_Tribe_Building ~
+UT_AoeTrees = UT_Tribe_Tree_Old ~
+
+[genie::unit::DamageGraphic = RGE_Damage_Sprite_Info]
+GraphicID = sprite
+DamagePercent = damage_percent
+ApplyMode = flag
+
+[genie::unit::AttackOrArmor = RGE_Armor_Weapon_Info]
+Class = type
+Amount = value
+
+[genie::unit::DeadFish = RGE_Master_Moving_Object]
+WalkingGraphic = move_sprite
+RunningGraphic = run_sprite
+RotationSpeed = turn_speed
+OldSizeClass = size_class
+TrackingUnit = obj_trail_id
+TrackingUnitMode = obj_trail_options
+TrackingUnitDensity = obj_trail_spacing
+OldMoveAlgorithm = move_algorithem
+TurnRadius = mTurnRadius
+TurnRadiusSpeed = mTurnRadiusSpeed
+MaxYawPerSecondMoving = mMaximumYawPerSecondMoving
+StationaryYawRevolutionTime = mStationaryYawRevolutionTime
+MaxYawPerSecondStationary = mMaximumYawPerSecondStationary
+
+[genie::unit::Bird = RGE_Master_Action_Object]
+DefaultTaskID = default_task
+SearchRadius = search_radius
+WorkRate = work_rate
+DropSites = drop_site ~ drop_site, backup_drop_site
+TaskSwapGroup = task_by_group
+AttackSound = command_sound
+MoveSound = move_sound
+RunPattern = run_pattern
+TaskList = tasks
+
+[genie::unit::Type50 = RGE_Master_Combat_Object]
+BaseArmor = base_armor
+Attacks = weapon
+Armours = armor
+DefenseTerrainBonus = defense_terrain_bonus
+MaxRange = weapon_range
+BlastWidth = area_effect_range
+ReloadTime = speed_of_attack
+ProjectileUnitID = missile_id
+AccuracyPercent = base_hit_chance
+BreakOffCombat = break_off_combat
+FrameDelay = fire_missile_at_frame
+GraphicDisplacement = weapon_offset ~ weapon_offset_x, weapon_offset_y, weapon_offset_z
+BlastAttackLevel = area_effect_level
+MinRange = minimum_weapon_range
+AccuracyDispersion = missed_missile_spread
+AttackGraphic = fight_sprite
+DisplayedMeleeArmour = orig_armor
+DisplayedAttack = orig_weapon
+DisplayedRange = orig_weapon_range
+DisplayedReloadTime = orig_speed_of_attack
+
+[genie::unit::Projectile = RGE_Master_Missile_Object]
+ProjectileType = missile_type
+SmartMode = targetting_type
+HitMode = missile_hit_info
+VanishMode = missile_die_info
+AreaEffectSpecials = area_effect_specials
+ProjectileArc = ballistics_ratio
+
+[genie::unit::Creatable = TRIBE_Master_Combat_Object]
+ResourceCosts = build_inventory
+RearAttackModifier = rear_attack_modifier
+FlankAttackModifier = flank_attack_modifier
+CreatableType = tribe_unit_type
+HeroMode = hero_flag
+GarrisonGraphic = garrison_sprite
+TotalProjectiles = volley_fire_amount
+MaxTotalProjectiles = max_attacks_in_volley
+ProjectileSpawningArea = volley_spread ~ volley_x_spread, volley_y_spread, volley_start_spread_adjustment
+SecondaryProjectileUnit = volley_missile_id
+SpecialGraphic = special_attack_sprite_id
+SpecialAbility = special_attack_flag
+DisplayedPierceArmour = orig_pierce_armor
+
+[genie::unit::BuildingAnnex]
+UnitID = linked_id
+
+[genie::unit::Building = TRIBE_Master_Building_Object]
+ConstructionGraphicID = construction_sprite
+SnowGraphicID = snow_sprite
+AdjacentMode = building_connect_flag
+GraphicsAngle = building_facet
+DisappearsWhenBuilt = build_and_go_away
+StackUnitID = on_build_make_obj
+FoundationTerrainID = on_build_make_tile
+OldOverlayID = on_build_make_overlay
+TechID = on_build_make_tech
+CanBurn = can_burn
+HeadUnit = construction_id
+TransformUnit = open_close_id
+TransformSound = open_close_sound
+ConstructionSound = construction_sound
+GarrisonType = garrison_units
+GarrisonHealRate = garrison_heal_rate
+GarrisonRepairRate = garrison_repair_rate
+PileUnit = salvage_id
+LootingTable = pillage_attr
+
+[genie::TerrainRestriction]
+TerrainPassGraphics = extra_terrain_info
+
+[genie::TerrainPassGraphic = RGE_Extra_Terrain_Table]
+ExitTileSpriteID = exit_tile_sprite_id
+EnterTileSpriteID = enter_tile_sprite_id
+WalkTileSpriteID = walk_tile_sprite_id
+WalkSpriteRate = walk_sprite_rate
+
+# The members RGE_Tile_Set and RGE_Border_Set have in common.
+[genie::SharedTerrain]
+Enabled = loaded
+Random = random
+Name = name
+Name2 = pict_name
+SLP = resource_id
+ShapePtr = shape
+SoundID = sound
+Colors = map_color ~ map_hi_color, map_med_color, map_low_color
+IsAnimated = is_animated
+AnimationFrames = animation_frames
+PauseFames = pause_frames
+Interval = interval
+PauseBetweenLoops = pause_between_loops
+Frame = frame
+DrawFrame = draw_frame
+AnimateLast = animate_last
+FrameChanged = frame_changed
+Drawn = drawn
+
+[genie::FrameData = RGE_TOB_Picts]
+FrameCount = count
+AngleCount = animations
+ShapeID = shape_index
+
+[genie::Terrain = RGE_Tile_Set]
+BlendPriority = draw_level
+BlendType = draw_class
+CliffColors = map_cliff_color ~ map_lt_cliff_color, map_rt_cliff_color
+PassableTerrain = passable_terrain
+ImpassableTerrain = impassable_terrain
+ElevationGraphics = tiles
+TerrainToDraw = terrain_to_draw
+TerrainDimensions = rows_cols ~ rows, cols
+Borders = borders
+TerrainUnitID = obj_types
+TerrainUnitDensity = obj_density
+TerrainUnitCentering = obj_placement_flag
+NumberOfTerrainUnitsUsed = num_obj_type
+
+[genie::TerrainBorder = RGE_Border_Set]
+Borders = borders
+DrawTerrain = draw_tile
+UnderlayTerrain = underlay_terrain
+BorderStyle = border_style
+
+[genie::TileSize = RGE_Tile_Size]
+Width = width
+Height = height
+DeltaY = y_delta
+
+# The overlays were removed before Age of Empires was released.
+[genie::TerrainBlock = RGE_Map]
+MapPointer = map
+MapWidth = map_width
+MapHeight = map_height
+WorldWidth = world_width
+WorldHeight = world_height
+TileSizes = tilesizes
+Terrains = terrain_types
+AoEAlphaUnknown = overlay_types
+TerrainBorders = border_types
+MapRowOffset = map_row_offset
+MapMinX = map_min_x
+MapMinY = map_min_y
+MapMaxX = map_max_x
+MapMaxY = map_max_y
+MapMaxXplus1 = map_max_xplus1
+MapMaxYplus1 = map_max_yplus1
+TerrainsUsed2 = num_terrain
+RemovedBlocksUsed = num_overlays
+BordersUsed = num_borders
+MaxTerrain = max_terrain
+TileWidth = tile_width
+TileHeight = tile_height
+TileHalfHeight = tile_half_height
+TileHalfWidth = tile_half_width
+ElevHeight = elev_height
+CurRow = cur_row
+CurCol = cur_col
+BlockBegRow = block_beg_row
+BlockEndRow = block_end_row
+BlockBegCol = block_beg_col
+BlockEndCol = block_end_col
+SearchMapPtr = search_map
+SearchMapRowsPtr = search_map_rows
+AnyFrameChange = any_frame_change
+MapVisibleFlag = map_visible_flag
+FogFlag = fog_flag
+
+[genie::RandomMaps = RGE_Map_Data]
+Maps = maps
+
+[genie::MapInfo = RGE_Map_Data_Entry]
+MapID = map_id
+BorderSouthWest = map_edge_buffer1 ~ map_edge_buffer[0]
+BorderNorthWest = map_edge_buffer2 ~ map_edge_buffer[1]
+BorderNorthEast = map_edge_buffer3 ~ map_edge_buffer[2]
+BorderSouthEast = map_edge_buffer4 ~ map_edge_buffer[3]
+BorderUsage = map_edge_fade
+WaterShape = land_placement_edge
+BaseTerrain = base_terrain
+LandCoverage = grown_land_percent
+UnusedID = id
+MapLands = land
+MapTerrains = terrain
+MapUnits = objects
+MapElevations = elevation
+
+[genie::MapLand = RGE_Land_Data_Entry]
+LandID = land_id
+Terrain = terrain_type
+LandSpacing = land_avoidance_tiles
+BaseSize = base_square_radius
+Zone = zone
+PlacementType = placement_type
+BaseX = x
+BaseY = y
+LandProportion = amount_of_land_used_percent
+ByPlayerFlag = by_player_flag
+StartAreaRadius = radius
+TerrainEdgeFade = fade
+Clumpiness = clumpiness_factor
+
+[genie::MapTerrain = RGE_Terrain_Data_Entry]
+Proportion = terrain_percent
+Terrain = terrain_type
+ClumpCount = clumps
+EdgeSpacing = spacing
+PlacementTerrain = base_terrain_type
+Clumpiness = clumpiness_factor
+
+[genie::MapUnit = RGE_Object_Data_Entry]
+Unit = obj_id
+HostTerrain = terrain
+GroupPlacing = group_flag
+ScaleFlag = scale_flag
+ObjectsPerGroup = object_number_per_group
+Fluctuation = object_number_varience
+GroupsPerPlayer = number_of_groups
+GroupArea = group_area
+PlayerID = player_id
+SetPlaceForAllPlayers = land_id
+MinDistanceToPlayers = land_inner_radius
+MaxDistanceToPlayers = land_outer_radius
+
+# By position in the file, Tapsa's names mean something else for the last three.
+[genie::MapElevation = RGE_Elevation_Data_Entry]
+Proportion = elevation_percent
+Terrain = elevation
+ClumpCount = clumps
+BaseTerrain = spacing
+BaseElevation = base_terrain_type
+TileSpacing = base_elevation_type
+
+[genie::TechTree = TRIBE_Tech_Tree]
+TotalUnitTechGroups = number_grps
+TechTreeAges = tech_tree_ages
+BuildingConnections = tech_tree_buildings
+UnitConnections = tech_tree_units
+ResearchConnections = tech_tree_techs
+
+[genie::techtree::Common = TRIBE_Preregs]
+SlotsUsed = number_preregs
+UnitResearch = id
+Mode = type
+
+[genie::TechTreeAge = TRIBE_Ages]
+ID = age_id
+Status = age_status
+Buildings = dependent_building_ids
+Units = dependent_unit_ids
+Techs = dependent_tech_ids
+Common = age_preregs
+NumBuildingLevels = num_building_levels
+BuildingsPerZone = bld_per_zone
+GroupLengthPerZone = grp_len_per_zone
+MaxAgeLength = max_age_len
+LineMode = node_type
+
+[genie::BuildingConnection = TRIBE_Buildings]
+ID = building_id
+Status = building_status
+Buildings = dependent_building_ids
+Units = dependent_unit_ids
+Techs = dependent_tech_ids
+Common = building_preregs
+LocationInAge = level_no
+UnitsTechsTotal = dep_units_tech_per_ages
+UnitsTechsFirst = num_unit_tech_zones_per_ages
+LineMode = node_type
+EnablingResearch = inabling_tech_id
+
+[genie::UnitConnection = TRIBE_Units]
+ID = unit_id
+Status = unit_status
+UpperBuilding = build_from
+Common = unit_preregs
+VerticalLine = grp_id
+Units = dependent_unit_ids
+LocationInAge = level_no
+RequiredResearch = trigger_tech_id
+LineMode = node_type
+EnablingResearch = inabling_tech_id
+
+[genie::ResearchConnection = TRIBE_Technologies]
+ID = tech_id
+Status = tech_status
+UpperBuilding = research_from
+Buildings = dependent_building_ids
+Units = dependent_units_ids
+Techs = dependent_tech_ids
+Common = tech_preregs
+VerticalLine = grp_id
+LocationInAge = level_no
+LineMode = node_type
