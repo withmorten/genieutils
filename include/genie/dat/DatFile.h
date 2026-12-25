@@ -81,41 +81,41 @@ public:
 
   std::vector<int32_t> FloatPtrTerrainTables;
   std::vector<int32_t> TerrainPassGraphicPointers;
-  std::vector<TerrainRestriction> TerrainRestrictions;
+  std::vector<TerrainRestriction> terrains;
 
-  std::vector<PlayerColour> PlayerColours;
+  std::vector<RGE_Color_Table> color_tables;
 
-  std::vector<Sound> Sounds;
+  std::vector<RGE_Sound> sounds;
 
   std::vector<int32_t> GraphicPointers;
-  std::vector<Graphic> Graphics;
+  std::vector<RGE_Sprite> sprites;
 
-  genie::TerrainBlock TerrainBlock;
-  genie::RandomMaps RandomMaps;
+  genie::RGE_Map map;
+  genie::RGE_Map_Data random_map;
 
-  std::vector<Effect> Effects;
+  std::vector<RGE_Effect> effects;
 
-  std::vector<UnitHeader> UnitHeaders;
+  std::vector<RGE_Task_List> tasks;
 
-  std::vector<Civ> Civs;
+  std::vector<RGE_Master_Player> master_players;
 
-  std::vector<Tech> Techs;
+  std::vector<Tech_Tree> tech_tree;
 
   /// Only present in gv >= SWGB
   std::vector<UnitLine> UnitLines;
 
-  genie::TechTree TechTree;
+  genie::TRIBE_Tech_Tree tech_tree_help;
 
   /// History totals
-  int32_t TimeSlice;
-  int32_t UnitKillRate;
-  int32_t UnitKillTotal;
-  int32_t UnitHitPointRate;
-  int32_t UnitHitPointTotal;
-  int32_t RazingKillRate;
-  int32_t RazingKillTotal;
+  int32_t time_slice;
+  int32_t unit_kill_rate;
+  int32_t unit_kill_total;
+  int32_t unit_hit_point_rate;
+  int32_t unit_hit_point_total;
+  int32_t razing_kill_rate;
+  int32_t razing_kill_total;
 
-  int16_t TerrainsUsed1;
+  int16_t terrain_size;
 
   // SWGB variables
   int32_t WaypointSprite;

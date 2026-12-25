@@ -28,33 +28,33 @@ namespace genie
 namespace unit
 {
 
-Creatable::Creatable() : //Type50(),
-  ResourceCosts(3)
+TRIBE_Master_Combat_Object::TRIBE_Master_Combat_Object() : //Type50(),
+  build_inventory(3)
 {
 }
 
-Creatable::~Creatable()
+TRIBE_Master_Combat_Object::~TRIBE_Master_Combat_Object()
 {
 }
 
 //------------------------------------------------------------------------------
-void Creatable::setGameVersion(GameVersion gv)
+void TRIBE_Master_Combat_Object::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
   updateGameVersion(TrainLocations);
 }
 
-unsigned short Creatable::getResourceCostsSize()
+unsigned short TRIBE_Master_Combat_Object::getResourceCostsSize()
 {
   return 3;
 }
 
-void Creatable::serializeObject(void)
+void TRIBE_Master_Combat_Object::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serializeSub<ResourceCost>(ResourceCosts, 3);
+  serializeSub<ResourceCost>(build_inventory, 3);
 
   if (gv >= GV_C29 && gv <= GV_LatestDE2)
   {
@@ -71,14 +71,14 @@ void Creatable::serializeObject(void)
   {
     if (gv >= GV_AoKE3) // 9.07
     {
-      serialize<float>(RearAttackModifier);
-      serialize<float>(FlankAttackModifier);
-      serialize<uint8_t>(CreatableType);
+      serialize<float>(rear_attack_modifier);
+      serialize<float>(flank_attack_modifier);
+      serialize<uint8_t>(tribe_unit_type);
 
       if (gv >= GV_AoKB)
       {
-        serialize<uint8_t>(HeroMode);        // 10.49
-        serialize<int32_t>(GarrisonGraphic); // 10.73
+        serialize<uint8_t>(hero_flag);        // 10.49
+        serialize<int32_t>(garrison_sprite); // 10.73
 
         if (gv <= GV_LatestDE2 && gv >= GV_C13)
         {
@@ -127,17 +127,17 @@ void Creatable::serializeObject(void)
         }
       }
 
-      serialize<float>(TotalProjectiles);
-      serialize<uint8_t>(MaxTotalProjectiles);
-      serialize<float>(ProjectileSpawningArea, 3);
-      serialize<int32_t>(SecondaryProjectileUnit); // 9.08
+      serialize<float>(volley_fire_amount);
+      serialize<uint8_t>(max_attacks_in_volley);
+      serialize<float>(volley_spread, 3);
+      serialize<int32_t>(volley_missile_id); // 9.08
       // 9.2
       {
-        serialize<int32_t>(SpecialGraphic);
-        serialize<uint8_t>(SpecialAbility);
+        serialize<int32_t>(special_attack_sprite_id);
+        serialize<uint8_t>(special_attack_flag);
       }
     }
-    serialize<int16_t>(DisplayedPierceArmour);
+    serialize<int16_t>(orig_pierce_armor);
   }
 }
 

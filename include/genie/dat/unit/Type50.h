@@ -31,45 +31,45 @@ namespace genie
 namespace unit
 {
 
-class Type50 : public ISerializable
+class RGE_Master_Combat_Object : public ISerializable
 {
 public:
-  Type50();
-  virtual ~Type50();
+  RGE_Master_Combat_Object();
+  virtual ~RGE_Master_Combat_Object();
   virtual void setGameVersion(GameVersion gv);
 
   union
   {
-    int16_t BaseArmor = 1000;
+    int16_t base_armor = 1000;
     uint8_t BaseArmorU8;
   };
-  std::vector<unit::AttackOrArmor> Attacks;
-  std::vector<unit::AttackOrArmor> Armours;
-  int16_t DefenseTerrainBonus = -1;
+  std::vector<unit::RGE_Armor_Weapon_Info> weapon;
+  std::vector<unit::RGE_Armor_Weapon_Info> armor;
+  int16_t defense_terrain_bonus = -1;
   float BonusDamageResistance = 0;
-  float MaxRange = 0;
-  float BlastWidth = 0;
-  float ReloadTime = 0;
-  int16_t ProjectileUnitID = -1;
+  float weapon_range = 0;
+  float area_effect_range = 0;
+  float speed_of_attack = 0;
+  int16_t missile_id = -1;
 
   /// Percentage value determining the probability of an attack hiting
-  int16_t AccuracyPercent = 0;
+  int16_t base_hit_chance = 0;
 
   /// Used in AoE/RoR for towers.
-  uint8_t BreakOffCombat = 0;
-  int16_t FrameDelay = 0;
+  uint8_t break_off_combat = 0;
+  int16_t fire_missile_at_frame = 0;
 
-  std::vector<float> GraphicDisplacement = {0, 0, 0};
+  std::vector<float> weapon_offset = {0, 0, 0};
 
-  uint8_t BlastAttackLevel = 0;
-  float MinRange = 0;
-  float AccuracyDispersion = 0;
-  int16_t AttackGraphic = -1;
+  uint8_t area_effect_level = 0;
+  float minimum_weapon_range = 0;
+  float missed_missile_spread = 0;
+  int16_t fight_sprite = -1;
   int16_t AttackGraphic2 = -1;
-  int16_t DisplayedMeleeArmour = 0;
-  int16_t DisplayedAttack = 0;
-  float DisplayedRange = 0;
-  float DisplayedReloadTime = 0;
+  int16_t orig_armor = 0;
+  int16_t orig_weapon = 0;
+  float orig_weapon_range = 0;
+  float orig_speed_of_attack = 0;
   float BlastDamage = 0;
   float FriendlyFireDamage = 1;
   float DamageReflection = 0;

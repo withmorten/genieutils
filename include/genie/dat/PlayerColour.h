@@ -25,46 +25,46 @@
 namespace genie
 {
 
-class PlayerColour : public ISerializable
+class RGE_Color_Table : public ISerializable
 {
 public:
-  PlayerColour();
-  virtual ~PlayerColour();
+  RGE_Color_Table();
+  virtual ~RGE_Color_Table();
   virtual void setGameVersion(GameVersion gv);
 
   union
   {
-    int32_t ID = -1;
+    int32_t id = -1;
     int16_t IdS16;
   };
   union
   {
-    int32_t MinimapColour = 0;
+    int32_t MiniMapColor1 = 0;
     uint8_t MinimapColorU8;
   };
 
   // AoE 2 variables
 
-  int32_t PlayerColorBase = 0;
+  int32_t ColorTransformBase = 0;
   int32_t UnitOutlineColor = 0;
-  int32_t UnitSelectionColor1 = 0;
-  int32_t UnitSelectionColor2 = 0;
-  int32_t MinimapColor2 = 0;
-  int32_t MinimapColor3 = 0;
+  int32_t SelectionColor1 = 0;
+  int32_t SelectionColor2 = 0;
+  int32_t MiniMapColor2 = 0;
+  int32_t MiniMapColor3 = 0;
 
   /// Reference to PlayerColour, often itself
-  int32_t StatisticsText = -1;
+  int32_t reference_id = -1;
 
   // AoE 1 variables
 
   static const unsigned short NAME_SIZE = 30;
-  std::string Name = "";
+  std::string color_table_name = "";
 
   /// Intended to replace filename, but never actually made so.
-  int16_t ResourceID = 0;
+  int16_t resource_id = 0;
 
   /// 0 transform, 1 transform player color, 2 shadow, 3 translucent
-  uint8_t Type = 1;
+  uint8_t type = 1;
 
 private:
   virtual void serializeObject(void);

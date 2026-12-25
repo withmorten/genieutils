@@ -35,7 +35,7 @@ public:
   virtual void setGameVersion(GameVersion gv);
 
   std::vector<float> PassableBuildableDmgMultiplier;
-  std::vector<TerrainPassGraphic> TerrainPassGraphics;
+  std::vector<RGE_Extra_Terrain_Table> extra_terrain_info;
 
   static void setTerrainCount(unsigned short cnt);
 

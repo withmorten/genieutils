@@ -24,28 +24,28 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-TechTree::TechTree()
+TRIBE_Tech_Tree::TRIBE_Tech_Tree()
 {
 }
 
 //------------------------------------------------------------------------------
-TechTree::~TechTree()
+TRIBE_Tech_Tree::~TRIBE_Tech_Tree()
 {
 }
 
 //------------------------------------------------------------------------------
-void TechTree::setGameVersion(GameVersion gv)
+void TRIBE_Tech_Tree::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(TechTreeAges);
-  updateGameVersion(BuildingConnections);
-  updateGameVersion(UnitConnections);
-  updateGameVersion(ResearchConnections);
+  updateGameVersion(tech_tree_ages);
+  updateGameVersion(tech_tree_buildings);
+  updateGameVersion(tech_tree_units);
+  updateGameVersion(tech_tree_techs);
 }
 
 //------------------------------------------------------------------------------
-unsigned short TechTree::getCount() //GameVersion gv) // used before 10.84 (GV_AoKB)
+unsigned short TRIBE_Tech_Tree::getCount() //GameVersion gv) // used before 10.84 (GV_AoKB)
 {
   if (false) // 10.38 - <10.84
   {
@@ -58,68 +58,68 @@ unsigned short TechTree::getCount() //GameVersion gv) // used before 10.84 (GV_A
 }
 
 //------------------------------------------------------------------------------
-void TechTree::serializeObject(void)
+void TRIBE_Tech_Tree::serializeObject(void)
 {
   uint8_t age_count;
   uint8_t building_count;
   int16_t research_count;
   int16_t unit_count;
 
-  serializeSize<uint8_t>(age_count, TechTreeAges.size());
+  serializeSize<uint8_t>(age_count, tech_tree_ages.size());
 
-  serializeSize<uint8_t>(building_count, BuildingConnections.size());
+  serializeSize<uint8_t>(building_count, tech_tree_buildings.size());
 
   if (getGameVersion() >= GV_C32)
   {
-    serializeSize<int16_t>(unit_count, UnitConnections.size());
+    serializeSize<int16_t>(unit_count, tech_tree_units.size());
   }
   else
   {
     uint8_t tbc = 0;
-    serializeSize<uint8_t>(tbc, UnitConnections.size());
+    serializeSize<uint8_t>(tbc, tech_tree_units.size());
     unit_count = tbc;
   }
 
   if (getGameVersion() == GV_CCV2)
   {
-    serializeSize<int16_t>(research_count, ResearchConnections.size());
+    serializeSize<int16_t>(research_count, tech_tree_techs.size());
   }
   else
   {
     uint8_t tbc = 0;
-    serializeSize<uint8_t>(tbc, ResearchConnections.size());
+    serializeSize<uint8_t>(tbc, tech_tree_techs.size());
     research_count = tbc;
   }
 
-  serialize<int32_t>(TotalUnitTechGroups); // 9.39
+  serialize<int32_t>(number_grps); // 9.39
 
-  serializeSub<TechTreeAge>(TechTreeAges, age_count);
-  serializeSub<BuildingConnection>(BuildingConnections, building_count);
-  serializeSub<UnitConnection>(UnitConnections, unit_count);
-  serializeSub<ResearchConnection>(ResearchConnections, research_count);
+  serializeSub<TRIBE_Ages>(tech_tree_ages, age_count);
+  serializeSub<TRIBE_Buildings>(tech_tree_buildings, building_count);
+  serializeSub<TRIBE_Units>(tech_tree_units, unit_count);
+  serializeSub<TRIBE_Technologies>(tech_tree_techs, research_count);
 }
 
 //------------------------------------------------------------------------------
-TechTreeAge::TechTreeAge()
+TRIBE_Ages::TRIBE_Ages()
 {
 }
 
 //------------------------------------------------------------------------------
-TechTreeAge::~TechTreeAge()
+TRIBE_Ages::~TRIBE_Ages()
 {
 }
 
-void TechTreeAge::setGameVersion(GameVersion gv)
+void TRIBE_Ages::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  Common.setGameVersion(gv);
-  BuildingsPerZone.resize(getZoneCount());
-  GroupLengthPerZone.resize(getZoneCount());
+  age_preregs.setGameVersion(gv);
+  bld_per_zone.resize(getZoneCount());
+  grp_len_per_zone.resize(getZoneCount());
 }
 
 //------------------------------------------------------------------------------
-unsigned short TechTreeAge::getZoneCount()
+unsigned short TRIBE_Ages::getZoneCount()
 {
   if (getGameVersion() >= GV_SWGB)
   {
@@ -136,232 +136,232 @@ unsigned short TechTreeAge::getZoneCount()
 }
 
 //------------------------------------------------------------------------------
-void TechTreeAge::serializeObject(void)
+void TRIBE_Ages::serializeObject(void)
 {
-  serialize<int32_t>(ID);
-  serialize<uint8_t>(Status);
+  serialize<int32_t>(age_id);
+  serialize<uint8_t>(age_status);
 
   // All of these need rework. Used + actual? Fix actual!
   uint8_t count;
   if (getGameVersion() < GV_AoKB) // < 10.84
   {
     serialize<uint8_t>(count);
-    serialize<int32_t>(Buildings, TechTree::getCount());
+    serialize<int32_t>(dependent_building_ids, TRIBE_Tech_Tree::getCount());
 
     serialize<uint8_t>(count);
-    serialize<int32_t>(Units, TechTree::getCount());
+    serialize<int32_t>(dependent_unit_ids, TRIBE_Tech_Tree::getCount());
 
     serialize<uint8_t>(count);
-    serialize<int32_t>(Techs, TechTree::getCount());
+    serialize<int32_t>(dependent_tech_ids, TRIBE_Tech_Tree::getCount());
   }
   else if (getGameVersion() == GV_CCV2)
   {
-    serializeSize<uint8_t>(count, Buildings.size());
-    serialize<int32_t>(Buildings, count);
+    serializeSize<uint8_t>(count, dependent_building_ids.size());
+    serialize<int32_t>(dependent_building_ids, count);
 
     int16_t connected_units_count = 0;
-    serializeSize<int16_t>(connected_units_count, Units.size());
-    serialize<int32_t>(Units, connected_units_count);
+    serializeSize<int16_t>(connected_units_count, dependent_unit_ids.size());
+    serialize<int32_t>(dependent_unit_ids, connected_units_count);
 
-    serializeSize<uint8_t>(count, Techs.size());
-    serialize<int32_t>(Techs, count);
+    serializeSize<uint8_t>(count, dependent_tech_ids.size());
+    serialize<int32_t>(dependent_tech_ids, count);
   }
   else
   {
-    serializeSize<uint8_t>(count, Buildings.size());
-    serialize<int32_t>(Buildings, count);
+    serializeSize<uint8_t>(count, dependent_building_ids.size());
+    serialize<int32_t>(dependent_building_ids, count);
 
-    serializeSize<uint8_t>(count, Units.size());
-    serialize<int32_t>(Units, count);
+    serializeSize<uint8_t>(count, dependent_unit_ids.size());
+    serialize<int32_t>(dependent_unit_ids, count);
 
-    serializeSize<uint8_t>(count, Techs.size());
-    serialize<int32_t>(Techs, count);
+    serializeSize<uint8_t>(count, dependent_tech_ids.size());
+    serialize<int32_t>(dependent_tech_ids, count);
   }
 
-  serialize<ISerializable>(Common);
+  serialize<ISerializable>(age_preregs);
 
   // 9.39
   {
-    serialize<uint8_t>(NumBuildingLevels);
-    serialize<uint8_t>(BuildingsPerZone, getZoneCount());
-    serialize<uint8_t>(GroupLengthPerZone, getZoneCount());
-    serialize<uint8_t>(MaxAgeLength);
-    serialize<int32_t>(LineMode); // 9.51
+    serialize<uint8_t>(num_building_levels);
+    serialize<uint8_t>(bld_per_zone, getZoneCount());
+    serialize<uint8_t>(grp_len_per_zone, getZoneCount());
+    serialize<uint8_t>(max_age_len);
+    serialize<int32_t>(node_type); // 9.51
   }
 }
 
 //------------------------------------------------------------------------------
-BuildingConnection::BuildingConnection() : UnitsTechsTotal(AGES), UnitsTechsFirst(AGES)
+TRIBE_Buildings::TRIBE_Buildings() : dep_units_tech_per_ages(AGES), num_unit_tech_zones_per_ages(AGES)
 {
 }
 
 //------------------------------------------------------------------------------
-BuildingConnection::~BuildingConnection()
+TRIBE_Buildings::~TRIBE_Buildings()
 {
 }
 
-void BuildingConnection::setGameVersion(GameVersion gv)
+void TRIBE_Buildings::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
-  Common.setGameVersion(gv);
+  building_preregs.setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void BuildingConnection::serializeObject(void)
+void TRIBE_Buildings::serializeObject(void)
 {
-  serialize<int32_t>(ID);
-  serialize<uint8_t>(Status);
+  serialize<int32_t>(building_id);
+  serialize<uint8_t>(building_status);
 
   uint8_t count;
   if (getGameVersion() < GV_AoKB) // < 10.84
   {
     serialize<uint8_t>(count);
-    serialize<int32_t>(Buildings, TechTree::getCount());
+    serialize<int32_t>(dependent_building_ids, TRIBE_Tech_Tree::getCount());
 
     serialize<uint8_t>(count);
-    serialize<int32_t>(Units, TechTree::getCount());
+    serialize<int32_t>(dependent_unit_ids, TRIBE_Tech_Tree::getCount());
 
     serialize<uint8_t>(count);
-    serialize<int32_t>(Techs, TechTree::getCount());
+    serialize<int32_t>(dependent_tech_ids, TRIBE_Tech_Tree::getCount());
   }
   else if (getGameVersion() == GV_CCV2)
   {
-    serializeSize<uint8_t>(count, Buildings.size());
-    serialize<int32_t>(Buildings, count);
+    serializeSize<uint8_t>(count, dependent_building_ids.size());
+    serialize<int32_t>(dependent_building_ids, count);
 
     int16_t connected_units_count = 0;
-    serializeSize<int16_t>(connected_units_count, Units.size());
-    serialize<int32_t>(Units, connected_units_count);
+    serializeSize<int16_t>(connected_units_count, dependent_unit_ids.size());
+    serialize<int32_t>(dependent_unit_ids, connected_units_count);
 
-    serializeSize<uint8_t>(count, Techs.size());
-    serialize<int32_t>(Techs, count);
+    serializeSize<uint8_t>(count, dependent_tech_ids.size());
+    serialize<int32_t>(dependent_tech_ids, count);
   }
   else
   {
-    serializeSize<uint8_t>(count, Buildings.size());
-    serialize<int32_t>(Buildings, count);
+    serializeSize<uint8_t>(count, dependent_building_ids.size());
+    serialize<int32_t>(dependent_building_ids, count);
 
-    serializeSize<uint8_t>(count, Units.size());
-    serialize<int32_t>(Units, count);
+    serializeSize<uint8_t>(count, dependent_unit_ids.size());
+    serialize<int32_t>(dependent_unit_ids, count);
 
-    serializeSize<uint8_t>(count, Techs.size());
-    serialize<int32_t>(Techs, count);
+    serializeSize<uint8_t>(count, dependent_tech_ids.size());
+    serialize<int32_t>(dependent_tech_ids, count);
   }
 
-  serialize<ISerializable>(Common);
+  serialize<ISerializable>(building_preregs);
 
   // 9.39
   {
-    serialize<uint8_t>(LocationInAge);
-    serialize<uint8_t>(UnitsTechsTotal, AGES);
-    serialize<uint8_t>(UnitsTechsFirst, AGES); // 9.42
-    serialize<int32_t>(LineMode);              // 9.51
-    serialize<int32_t>(EnablingResearch);      // 9.91
+    serialize<uint8_t>(level_no);
+    serialize<uint8_t>(dep_units_tech_per_ages, AGES);
+    serialize<uint8_t>(num_unit_tech_zones_per_ages, AGES); // 9.42
+    serialize<int32_t>(node_type);              // 9.51
+    serialize<int32_t>(inabling_tech_id);      // 9.91
   }
 }
 
 //------------------------------------------------------------------------------
-UnitConnection::UnitConnection()
+TRIBE_Units::TRIBE_Units()
 {
 }
 
 //------------------------------------------------------------------------------
-UnitConnection::~UnitConnection()
+TRIBE_Units::~TRIBE_Units()
 {
 }
 
-void UnitConnection::setGameVersion(GameVersion gv)
+void TRIBE_Units::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
-  Common.setGameVersion(gv);
+  unit_preregs.setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void UnitConnection::serializeObject(void)
+void TRIBE_Units::serializeObject(void)
 {
-  serialize<int32_t>(ID);
-  serialize<uint8_t>(Status);
-  serialize<int32_t>(UpperBuilding);
+  serialize<int32_t>(unit_id);
+  serialize<uint8_t>(unit_status);
+  serialize<int32_t>(build_from);
 
-  serialize<ISerializable>(Common);
+  serialize<ISerializable>(unit_preregs);
 
   // 9.39
   {
-    serialize<int32_t>(VerticalLine);
+    serialize<int32_t>(grp_id);
 
     uint8_t count;
     if (getGameVersion() < GV_AoKB) // < 10.84
     {
       serialize<uint8_t>(count);
-      serialize<int32_t>(Units, TechTree::getCount());
+      serialize<int32_t>(dependent_unit_ids, TRIBE_Tech_Tree::getCount());
     }
     else
     {
-      serializeSize<uint8_t>(count, Units.size());
-      serialize<int32_t>(Units, count);
+      serializeSize<uint8_t>(count, dependent_unit_ids.size());
+      serialize<int32_t>(dependent_unit_ids, count);
     }
 
-    serialize<int32_t>(LocationInAge);    // 9.46
-    serialize<int32_t>(RequiredResearch); // 9.5
-    serialize<int32_t>(LineMode);         // 9.51
-    serialize<int32_t>(EnablingResearch); // 9.91
+    serialize<int32_t>(level_no);    // 9.46
+    serialize<int32_t>(trigger_tech_id); // 9.5
+    serialize<int32_t>(node_type);         // 9.51
+    serialize<int32_t>(inabling_tech_id); // 9.91
   }
 }
 
 //------------------------------------------------------------------------------
-ResearchConnection::ResearchConnection()
+TRIBE_Technologies::TRIBE_Technologies()
 {
 }
 
 //------------------------------------------------------------------------------
-ResearchConnection::~ResearchConnection()
+TRIBE_Technologies::~TRIBE_Technologies()
 {
 }
 
-void ResearchConnection::setGameVersion(GameVersion gv)
+void TRIBE_Technologies::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
-  Common.setGameVersion(gv);
+  tech_preregs.setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void ResearchConnection::serializeObject(void)
+void TRIBE_Technologies::serializeObject(void)
 {
-  serialize<int32_t>(ID);
-  serialize<uint8_t>(Status);
-  serialize<int32_t>(UpperBuilding);
+  serialize<int32_t>(tech_id);
+  serialize<uint8_t>(tech_status);
+  serialize<int32_t>(research_from);
 
   uint8_t count;
   if (getGameVersion() < GV_AoKB) // < 10.84
   {
     serialize<uint8_t>(count);
-    serialize<int32_t>(Buildings, TechTree::getCount());
+    serialize<int32_t>(dependent_building_ids, TRIBE_Tech_Tree::getCount());
 
     serialize<uint8_t>(count);
-    serialize<int32_t>(Units, TechTree::getCount());
+    serialize<int32_t>(dependent_units_ids, TRIBE_Tech_Tree::getCount());
 
     serialize<uint8_t>(count);
-    serialize<int32_t>(Techs, TechTree::getCount());
+    serialize<int32_t>(dependent_tech_ids, TRIBE_Tech_Tree::getCount());
   }
   else
   {
-    serializeSize<uint8_t>(count, Buildings.size());
-    serialize<int32_t>(Buildings, count);
+    serializeSize<uint8_t>(count, dependent_building_ids.size());
+    serialize<int32_t>(dependent_building_ids, count);
 
-    serializeSize<uint8_t>(count, Units.size());
-    serialize<int32_t>(Units, count);
+    serializeSize<uint8_t>(count, dependent_units_ids.size());
+    serialize<int32_t>(dependent_units_ids, count);
 
-    serializeSize<uint8_t>(count, Techs.size());
-    serialize<int32_t>(Techs, count);
+    serializeSize<uint8_t>(count, dependent_tech_ids.size());
+    serialize<int32_t>(dependent_tech_ids, count);
   }
 
-  serialize<ISerializable>(Common);
+  serialize<ISerializable>(tech_preregs);
 
   // 9.39
   {
-    serialize<int32_t>(VerticalLine);
-    serialize<int32_t>(LocationInAge); // 9.46
-    serialize<int32_t>(LineMode);      // 9.51
+    serialize<int32_t>(grp_id);
+    serialize<int32_t>(level_no); // 9.46
+    serialize<int32_t>(node_type);      // 9.51
   }
 }
 

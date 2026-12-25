@@ -27,32 +27,32 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-TerrainPassGraphic::TerrainPassGraphic()
+RGE_Extra_Terrain_Table::RGE_Extra_Terrain_Table()
 {
 }
 
 //------------------------------------------------------------------------------
-TerrainPassGraphic::~TerrainPassGraphic()
+RGE_Extra_Terrain_Table::~RGE_Extra_Terrain_Table()
 {
 }
 
 //------------------------------------------------------------------------------
-void TerrainPassGraphic::setGameVersion(GameVersion gv)
+void RGE_Extra_Terrain_Table::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void TerrainPassGraphic::serializeObject()
+void RGE_Extra_Terrain_Table::serializeObject()
 {
   GameVersion gv = getGameVersion();
 
-  serialize<int32_t>(ExitTileSpriteID);
-  serialize<int32_t>(EnterTileSpriteID);
-  serialize<int32_t>(WalkTileSpriteID);
+  serialize<int32_t>(exit_tile_sprite_id);
+  serialize<int32_t>(enter_tile_sprite_id);
+  serialize<int32_t>(walk_tile_sprite_id);
   if (gv < GV_SWGB && gv > GV_LatestTap)
   {
-    serialize<int32_t>(WalkSpriteRate);
+    serialize<int32_t>(walk_sprite_rate);
   }
   else
   {

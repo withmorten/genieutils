@@ -23,25 +23,25 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-RandomMaps::RandomMaps()
+RGE_Map_Data::RGE_Map_Data()
 {
 }
 
 //------------------------------------------------------------------------------
-RandomMaps::~RandomMaps()
+RGE_Map_Data::~RGE_Map_Data()
 {
 }
 
 //------------------------------------------------------------------------------
-void RandomMaps::setGameVersion(GameVersion gv)
+void RGE_Map_Data::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(Maps);
+  updateGameVersion(maps);
 }
 
 //------------------------------------------------------------------------------
-void RandomMaps::serializeObject()
+void RGE_Map_Data::serializeObject()
 {
   uint32_t random_map_count;
   if (getGameVersion() < GV_AoEB)
@@ -60,214 +60,214 @@ void RandomMaps::serializeObject()
   }
   else
   {
-    serializeSize<uint32_t>(random_map_count, Maps.size());
+    serializeSize<uint32_t>(random_map_count, maps.size());
 
     serialize<int32_t>(RandomMapsPtr);
 
-    serializeSub<MapInfo>(Maps, random_map_count);
-    serializeSub<MapInfo>(Maps, random_map_count);
+    serializeSub<RGE_Map_Data_Entry>(maps, random_map_count);
+    serializeSub<RGE_Map_Data_Entry>(maps, random_map_count);
   }
 }
 
 //------------------------------------------------------------------------------
-MapInfo::MapInfo()
+RGE_Map_Data_Entry::RGE_Map_Data_Entry()
 {
 }
 
 //------------------------------------------------------------------------------
-MapInfo::~MapInfo()
+RGE_Map_Data_Entry::~RGE_Map_Data_Entry()
 {
 }
 
 //------------------------------------------------------------------------------
-void MapInfo::setGameVersion(GameVersion gv)
+void RGE_Map_Data_Entry::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(MapLands);
-  updateGameVersion(MapTerrains);
-  updateGameVersion(MapUnits);
-  updateGameVersion(MapElevations);
+  updateGameVersion(land);
+  updateGameVersion(terrain);
+  updateGameVersion(objects);
+  updateGameVersion(elevation);
 }
 
 //------------------------------------------------------------------------------
-void MapInfo::serializeObject(void)
+void RGE_Map_Data_Entry::serializeObject(void)
 {
   if (!io_all_)
   {
-    serialize<int32_t>(MapID);
+    serialize<int32_t>(map_id);
   }
 
   // Yes. These are read and written twice.
 
-  serialize<int32_t>(BorderSouthWest);
-  serialize<int32_t>(BorderNorthWest);
-  serialize<int32_t>(BorderNorthEast);
-  serialize<int32_t>(BorderSouthEast);
-  serialize<int32_t>(BorderUsage);
-  serialize<int32_t>(WaterShape);
-  serialize<int32_t>(BaseTerrain);
-  serialize<int32_t>(LandCoverage);
-  serialize<int32_t>(UnusedID);
+  serialize<int32_t>(map_edge_buffer1);
+  serialize<int32_t>(map_edge_buffer2);
+  serialize<int32_t>(map_edge_buffer3);
+  serialize<int32_t>(map_edge_buffer4);
+  serialize<int32_t>(map_edge_fade);
+  serialize<int32_t>(land_placement_edge);
+  serialize<int32_t>(base_terrain);
+  serialize<int32_t>(grown_land_percent);
+  serialize<int32_t>(id);
 
   uint32_t count;
-  serializeSize<uint32_t>(count, MapLands.size());
+  serializeSize<uint32_t>(count, land.size());
   serialize<int32_t>(MapLandsPtr);
 
   if (io_all_)
   {
-    serializeSub<MapLand>(MapLands, count);
+    serializeSub<RGE_Land_Data_Entry>(land, count);
   }
 
-  serializeSize<uint32_t>(count, MapTerrains.size());
+  serializeSize<uint32_t>(count, terrain.size());
   serialize<int32_t>(MapTerrainsPtr);
 
   if (io_all_)
   {
-    serializeSub<MapTerrain>(MapTerrains, count);
+    serializeSub<RGE_Terrain_Data_Entry>(terrain, count);
   }
 
-  serializeSize<uint32_t>(count, MapUnits.size());
+  serializeSize<uint32_t>(count, objects.size());
   serialize<int32_t>(MapUnitsPtr);
 
   if (io_all_)
   {
-    serializeSub<MapUnit>(MapUnits, count);
+    serializeSub<RGE_Object_Data_Entry>(objects, count);
   }
 
-  serializeSize<uint32_t>(count, MapElevations.size());
+  serializeSize<uint32_t>(count, elevation.size());
   serialize<int32_t>(MapElevationsPtr);
 
   if (io_all_)
   {
-    serializeSub<MapElevation>(MapElevations, count);
+    serializeSub<RGE_Elevation_Data_Entry>(elevation, count);
   }
 
   io_all_ = !io_all_;
 }
 
 //------------------------------------------------------------------------------
-MapLand::MapLand()
+RGE_Land_Data_Entry::RGE_Land_Data_Entry()
 {
 }
 
 //------------------------------------------------------------------------------
-MapLand::~MapLand()
+RGE_Land_Data_Entry::~RGE_Land_Data_Entry()
 {
 }
 
 //------------------------------------------------------------------------------
-void MapLand::setGameVersion(GameVersion gv)
+void RGE_Land_Data_Entry::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void MapLand::serializeObject(void)
+void RGE_Land_Data_Entry::serializeObject(void)
 {
-  serialize<int32_t>(LandID);
-  serialize<uint32_t>(Terrain); //uint8_t
-  serialize<int32_t>(LandSpacing);
-  serialize<int32_t>(BaseSize);
-  serialize<uint8_t>(Zone);
-  serialize<uint8_t>(PlacementType);
+  serialize<int32_t>(land_id);
+  serialize<uint32_t>(terrain_type); //uint8_t
+  serialize<int32_t>(land_avoidance_tiles);
+  serialize<int32_t>(base_square_radius);
+  serialize<uint8_t>(zone);
+  serialize<uint8_t>(placement_type);
   serialize<int16_t>(Padding1);
-  serialize<int32_t>(BaseX);
-  serialize<int32_t>(BaseY);
-  serialize<uint8_t>(LandProportion);
-  serialize<uint8_t>(ByPlayerFlag);
+  serialize<int32_t>(x);
+  serialize<int32_t>(y);
+  serialize<uint8_t>(amount_of_land_used_percent);
+  serialize<uint8_t>(by_player_flag);
   serialize<int16_t>(Padding2);
-  serialize<int32_t>(StartAreaRadius);
-  serialize<int32_t>(TerrainEdgeFade);
-  serialize<int32_t>(Clumpiness);
+  serialize<int32_t>(radius);
+  serialize<int32_t>(fade);
+  serialize<int32_t>(clumpiness_factor);
 }
 
 //------------------------------------------------------------------------------
-MapTerrain::MapTerrain()
+RGE_Terrain_Data_Entry::RGE_Terrain_Data_Entry()
 {
 }
 
 //------------------------------------------------------------------------------
-MapTerrain::~MapTerrain()
+RGE_Terrain_Data_Entry::~RGE_Terrain_Data_Entry()
 {
 }
 
 //------------------------------------------------------------------------------
-void MapTerrain::setGameVersion(GameVersion gv)
-{
-  ISerializable::setGameVersion(gv);
-}
-
-//------------------------------------------------------------------------------
-void MapTerrain::serializeObject(void)
-{
-  serialize<int32_t>(Proportion);
-  serialize<int32_t>(Terrain);
-  serialize<int32_t>(ClumpCount);
-  serialize<int32_t>(EdgeSpacing);
-  serialize<int32_t>(PlacementTerrain);
-  serialize<int32_t>(Clumpiness);
-}
-
-//------------------------------------------------------------------------------
-MapUnit::MapUnit()
-{
-}
-
-//------------------------------------------------------------------------------
-MapUnit::~MapUnit()
-{
-}
-
-//------------------------------------------------------------------------------
-void MapUnit::setGameVersion(GameVersion gv)
+void RGE_Terrain_Data_Entry::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void MapUnit::serializeObject(void)
+void RGE_Terrain_Data_Entry::serializeObject(void)
 {
-  serialize<int32_t>(Unit);
-  serialize<int32_t>(HostTerrain);
-  serialize<uint8_t>(GroupPlacing);
-  serialize<uint8_t>(ScaleFlag);
+  serialize<int32_t>(terrain_percent);
+  serialize<int32_t>(terrain_type);
+  serialize<int32_t>(clumps);
+  serialize<int32_t>(spacing);
+  serialize<int32_t>(base_terrain_type);
+  serialize<int32_t>(clumpiness_factor);
+}
+
+//------------------------------------------------------------------------------
+RGE_Object_Data_Entry::RGE_Object_Data_Entry()
+{
+}
+
+//------------------------------------------------------------------------------
+RGE_Object_Data_Entry::~RGE_Object_Data_Entry()
+{
+}
+
+//------------------------------------------------------------------------------
+void RGE_Object_Data_Entry::setGameVersion(GameVersion gv)
+{
+  ISerializable::setGameVersion(gv);
+}
+
+//------------------------------------------------------------------------------
+void RGE_Object_Data_Entry::serializeObject(void)
+{
+  serialize<int32_t>(obj_id);
+  serialize<int32_t>(terrain);
+  serialize<uint8_t>(group_flag);
+  serialize<uint8_t>(scale_flag);
   serialize<int16_t>(Padding1);
-  serialize<int32_t>(ObjectsPerGroup);
-  serialize<int32_t>(Fluctuation);
-  serialize<int32_t>(GroupsPerPlayer);
-  serialize<int32_t>(GroupArea);
-  serialize<int32_t>(PlayerID);
-  serialize<int32_t>(SetPlaceForAllPlayers);
-  serialize<int32_t>(MinDistanceToPlayers);
-  serialize<int32_t>(MaxDistanceToPlayers);
+  serialize<int32_t>(object_number_per_group);
+  serialize<int32_t>(object_number_varience);
+  serialize<int32_t>(number_of_groups);
+  serialize<int32_t>(group_area);
+  serialize<int32_t>(player_id);
+  serialize<int32_t>(land_id);
+  serialize<int32_t>(land_inner_radius);
+  serialize<int32_t>(land_outer_radius);
 }
 
 //------------------------------------------------------------------------------
-MapElevation::MapElevation()
+RGE_Elevation_Data_Entry::RGE_Elevation_Data_Entry()
 {
 }
 
 //------------------------------------------------------------------------------
-MapElevation::~MapElevation()
+RGE_Elevation_Data_Entry::~RGE_Elevation_Data_Entry()
 {
 }
 
 //------------------------------------------------------------------------------
-void MapElevation::setGameVersion(GameVersion gv)
+void RGE_Elevation_Data_Entry::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void MapElevation::serializeObject(void)
+void RGE_Elevation_Data_Entry::serializeObject(void)
 {
-  serialize<int32_t>(Proportion);
-  serialize<int32_t>(Terrain);
-  serialize<int32_t>(ClumpCount);
-  serialize<int32_t>(BaseTerrain);
-  serialize<int32_t>(BaseElevation);
-  serialize<int32_t>(TileSpacing);
+  serialize<int32_t>(elevation_percent);
+  serialize<int32_t>(elevation);
+  serialize<int32_t>(clumps);
+  serialize<int32_t>(spacing);
+  serialize<int32_t>(base_terrain_type);
+  serialize<int32_t>(base_elevation_type);
 }
 
 }

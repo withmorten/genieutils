@@ -24,16 +24,16 @@
 namespace genie
 {
 
-class FrameData : public ISerializable
+class RGE_TOB_Picts : public ISerializable
 {
 public:
-  FrameData();
-  virtual ~FrameData();
+  RGE_TOB_Picts();
+  virtual ~RGE_TOB_Picts();
   virtual void setGameVersion(GameVersion gv);
 
-  int16_t FrameCount = 0;
-  int16_t AngleCount = 0;
-  int16_t ShapeID = 0;
+  int16_t count = 0;
+  int16_t animations = 0;
+  int16_t shape_index = 0;
 
 private:
   virtual void serializeObject(void);
@@ -45,31 +45,31 @@ public:
   // Was 17 before increased to 19.
   static const unsigned short TILE_TYPE_COUNT = 19;
 
-  uint8_t Enabled = 0; //must be one or the game will crash
-  uint8_t Random = 0;
+  uint8_t loaded = 0; //must be one or the game will crash
+  uint8_t random = 0;
 
   virtual unsigned short getNameSize(void) = 0;
 
   /// Internal long name
-  std::string Name = "";
+  std::string name = "";
   /// Internal SLP name
-  std::string Name2 = "";
-  int32_t SLP = -1;
-  int32_t ShapePtr = 0;
-  int32_t SoundID = -1;
+  std::string pict_name = "";
+  int32_t resource_id = -1;
+  int32_t shape = 0;
+  int32_t sound = -1;
 
-  std::vector<uint8_t> Colors = {0, 0, 0};
+  std::vector<uint8_t> map_color = {0, 0, 0};
 
-  uint8_t IsAnimated = 0;
-  int16_t AnimationFrames = 0; // # of frames to animate through
-  int16_t PauseFames = 0;      // # of frames to pause animation after last frame is drawn
-  float Interval = 0;          // time between frames
-  float PauseBetweenLoops = 0; // time to pause after last frame
-  int16_t Frame = 0;           // the current frame (includes animation & pause frames)
-  int16_t DrawFrame = 0;       // the current frame to draw
-  float AnimateLast = 0;       // last time animation frame was changed
-  uint8_t FrameChanged = 0;    // has the DrawFrame changed since terrain was drawn?
-  uint8_t Drawn = 0;
+  uint8_t is_animated = 0;
+  int16_t animation_frames = 0; // # of frames to animate through
+  int16_t pause_frames = 0;      // # of frames to pause animation after last frame is drawn
+  float interval = 0;          // time between frames
+  float pause_between_loops = 0; // time to pause after last frame
+  int16_t frame = 0;           // the current frame (includes animation & pause frames)
+  int16_t draw_frame = 0;       // the current frame to draw
+  float animate_last = 0;       // last time animation frame was changed
+  uint8_t frame_changed = 0;    // has the DrawFrame changed since terrain was drawn?
+  uint8_t drawn = 0;
 };
 
 }

@@ -25,24 +25,24 @@
 namespace genie
 {
 
-class GraphicAngleSound : public ISerializable
+class RGE_Sound_List : public ISerializable
 {
 public:
-  GraphicAngleSound();
-  virtual ~GraphicAngleSound();
+  RGE_Sound_List();
+  virtual ~RGE_Sound_List();
   virtual void setGameVersion(GameVersion gv);
 
   //TODO: Array
-  int16_t FrameNum = -1;
-  int16_t SoundID = -1;
+  int16_t frame = -1;
+  int16_t sound = -1;
   uint32_t WwiseSoundID = 0;
 
-  int16_t FrameNum2 = -1;
-  int16_t SoundID2 = -1;
+  int16_t frame2 = -1;
+  int16_t sound2 = -1;
   uint32_t WwiseSoundID2 = 0;
 
-  int16_t FrameNum3 = -1;
-  int16_t SoundID3 = -1;
+  int16_t frame3 = -1;
+  int16_t sound3 = -1;
   uint32_t WwiseSoundID3 = 0;
 
 private:

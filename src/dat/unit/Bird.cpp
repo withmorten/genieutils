@@ -26,32 +26,32 @@ namespace genie
 namespace unit
 {
 
-Bird::Bird() //: DeadFish()
+RGE_Master_Action_Object::RGE_Master_Action_Object() //: DeadFish()
 {
 }
 
-Bird::~Bird()
+RGE_Master_Action_Object::~RGE_Master_Action_Object()
 {
 }
 
 //------------------------------------------------------------------------------
-void Bird::setGameVersion(GameVersion gv)
+void RGE_Master_Action_Object::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  DropSites.resize(getDropSiteCount(), -1);
+  drop_site.resize(getDropSiteCount(), -1);
 
-  updateGameVersion(TaskList);
+  updateGameVersion(tasks);
 }
 
-unsigned short Bird::getDropSiteCount(void)
+unsigned short RGE_Master_Action_Object::getDropSiteCount(void)
 {
   GameVersion gv = getGameVersion();
   if (gv <= GV_LatestDE2)
   {
     if (gv >= GV_C21)
     {
-      return static_cast<uint16_t>(DropSites.size());
+      return static_cast<uint16_t>(drop_site.size());
     }
 
     if (gv >= GV_C15)
@@ -67,29 +67,29 @@ unsigned short Bird::getDropSiteCount(void)
   return 1;
 }
 
-void Bird::serializeObject(void)
+void RGE_Master_Action_Object::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serialize<int16_t>(DefaultTaskID);
-  serialize<float>(SearchRadius);
-  serialize<float>(WorkRate);
+  serialize<int16_t>(default_task);
+  serialize<float>(search_radius);
+  serialize<float>(work_rate);
 
   if (gv >= GV_C21 && gv <= GV_LatestDE2)
   {
     int16_t drop_site_count;
-    serializeSize<int16_t>(drop_site_count, DropSites.size());
-    serialize<int16_t>(DropSites, drop_site_count);
+    serializeSize<int16_t>(drop_site_count, drop_site.size());
+    serialize<int16_t>(drop_site, drop_site_count);
   }
   else
   {
-    serialize<int16_t>(DropSites, getDropSiteCount());
+    serialize<int16_t>(drop_site, getDropSiteCount());
   }
-  serialize<uint8_t>(TaskSwapGroup);
-  serialize<int16_t>(AttackSound);
+  serialize<uint8_t>(task_by_group);
+  serialize<int16_t>(command_sound);
   if (gv >= GV_AoEB)
   {
-    serialize<int16_t>(MoveSound); // 6.92
+    serialize<int16_t>(move_sound); // 6.92
   }
 
   if (gv >= GV_C4 && gv <= GV_LatestDE2)
@@ -97,14 +97,14 @@ void Bird::serializeObject(void)
     serialize<uint32_t>(WwiseAttackSoundID);
     serialize<uint32_t>(WwiseMoveSoundID);
   }
-  serialize<uint8_t>(RunPattern);
+  serialize<uint8_t>(run_pattern);
 
   if (gv < GV_AoK // 11.24
     || gv >= GV_C15 && gv <= GV_LatestDE2)
   {
     int16_t task_count;
-    serializeSize<int16_t>(task_count, TaskList.size());
-    serializeSub<Task>(TaskList, task_count);
+    serializeSize<int16_t>(task_count, tasks.size());
+    serializeSub<RGE_Task>(tasks, task_count);
   }
 }
 

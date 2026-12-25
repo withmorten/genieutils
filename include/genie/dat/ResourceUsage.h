@@ -30,7 +30,7 @@ namespace genie
 /// It is a template class because different objects need different datatypes
 /// for ResourceUsage members.
 //
-template <typename T, typename A, typename E> class ResourceUsage : public ISerializable
+template <typename T, typename A, typename E> class Attribute_Cost : public ISerializable
 {
 public:
   void setGameVersion(GameVersion gv) override
@@ -39,20 +39,20 @@ public:
   }
 
   /// Resource ID
-  T Type = -1;
+  T type = -1;
 
   /// Amount of the resource available/required/used
-  A Amount = 0;
+  A amount = 0;
 
   /// Bool that determines whether it is paid or only needed.
-  E Flag = 0;
+  E flag = 0;
 
 private:
   void serializeObject(void) override
   {
-    serialize<T>(Type);
-    serialize<A>(Amount);
-    serialize<E>(Flag);
+    serialize<T>(type);
+    serialize<A>(amount);
+    serialize<E>(flag);
   }
 };
 

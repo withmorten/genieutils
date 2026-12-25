@@ -27,20 +27,20 @@ namespace genie
 {
 
 /// Seems to be unused in GV > RoR
-class TerrainBorder : public SharedTerrain
+class RGE_Border_Set : public SharedTerrain
 {
 public:
-  TerrainBorder();
-  virtual ~TerrainBorder();
+  RGE_Border_Set();
+  virtual ~RGE_Border_Set();
   virtual void setGameVersion(GameVersion gv);
 
   unsigned short getNameSize(void);
 
-  std::vector<std::vector<FrameData>> Borders;
+  std::vector<std::vector<RGE_TOB_Picts>> borders;
 
-  int16_t DrawTerrain = 0; // always 0
-  int16_t UnderlayTerrain = -1;
-  int16_t BorderStyle = 0;
+  int16_t draw_tile = 0; // always 0
+  int16_t underlay_terrain = -1;
+  int16_t border_style = 0;
 
 private:
   virtual void serializeObject(void);

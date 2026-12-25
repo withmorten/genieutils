@@ -24,68 +24,68 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-TerrainBorder::TerrainBorder() : Borders(TILE_TYPE_COUNT)
+RGE_Border_Set::RGE_Border_Set() : borders(TILE_TYPE_COUNT)
 {
 }
 
 //------------------------------------------------------------------------------
-TerrainBorder::~TerrainBorder()
+RGE_Border_Set::~RGE_Border_Set()
 {
 }
 
 //------------------------------------------------------------------------------
-void TerrainBorder::setGameVersion(GameVersion gv)
+void RGE_Border_Set::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-unsigned short TerrainBorder::getNameSize()
+unsigned short RGE_Border_Set::getNameSize()
 {
   return 13;
 }
 
 //------------------------------------------------------------------------------
-void TerrainBorder::serializeObject(void)
+void RGE_Border_Set::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serialize<uint8_t>(Enabled);
-  serialize<uint8_t>(Random);
+  serialize<uint8_t>(loaded);
+  serialize<uint8_t>(random);
 
-  serialize(Name, getNameSize());
-  serialize(Name2, getNameSize());
+  serialize(name, getNameSize());
+  serialize(pict_name, getNameSize());
 
   if (gv >= GV_AoEB)
   {
-    serialize<int32_t>(SLP);
+    serialize<int32_t>(resource_id);
   }
-  serialize<int32_t>(ShapePtr);
-  serialize<int32_t>(SoundID);
-  serialize<uint8_t>(Colors, 3);
+  serialize<int32_t>(shape);
+  serialize<int32_t>(sound);
+  serialize<uint8_t>(map_color, 3);
 
-  serialize<uint8_t>(IsAnimated);
-  serialize<int16_t>(AnimationFrames);
-  serialize<int16_t>(PauseFames);
-  serialize<float>(Interval);
-  serialize<float>(PauseBetweenLoops);
-  serialize<int16_t>(Frame);
-  serialize<int16_t>(DrawFrame);
-  serialize<float>(AnimateLast);
-  serialize<uint8_t>(FrameChanged);
-  serialize<uint8_t>(Drawn);
+  serialize<uint8_t>(is_animated);
+  serialize<int16_t>(animation_frames);
+  serialize<int16_t>(pause_frames);
+  serialize<float>(interval);
+  serialize<float>(pause_between_loops);
+  serialize<int16_t>(frame);
+  serialize<int16_t>(draw_frame);
+  serialize<float>(animate_last);
+  serialize<uint8_t>(frame_changed);
+  serialize<uint8_t>(drawn);
 
-  for (auto &sub : Borders)
+  for (auto &sub : borders)
   {
-    serializeSub<FrameData>(sub, gv == GV_MIK ? 13 : 12);
+    serializeSub<RGE_TOB_Picts>(sub, gv == GV_MIK ? 13 : 12);
   }
 
-  serialize<int16_t>(DrawTerrain);
-  serialize<int16_t>(UnderlayTerrain);
+  serialize<int16_t>(draw_tile);
+  serialize<int16_t>(underlay_terrain);
 
   if (gv != GV_MIK)
   {
-    serialize<int16_t>(BorderStyle);
+    serialize<int16_t>(border_style);
   }
 }
 

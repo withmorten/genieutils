@@ -23,50 +23,50 @@
 namespace genie
 {
 
-Civ::Civ()
+RGE_Master_Player::RGE_Master_Player()
 {
 }
 
-Civ::~Civ()
+RGE_Master_Player::~RGE_Master_Player()
 {
 }
 
-void Civ::setGameVersion(GameVersion gv)
+void RGE_Master_Player::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(Units);
+  updateGameVersion(master_objects);
 }
 
-unsigned short Civ::getNameSize(void)
+unsigned short RGE_Master_Player::getNameSize(void)
 {
   return 20;
 }
 
-void Civ::serializeObject(void)
+void RGE_Master_Player::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serialize<uint8_t>(PlayerType);
+  serialize<uint8_t>(type);
 
   if (gv > GV_LatestTap && gv < GV_C2 || gv < GV_Tapsa || gv > GV_LatestDE2)
   {
-    serialize(Name, getNameSize());
+    serialize(name, getNameSize());
   }
   else
   {
-    serializeDebugString(Name);
+    serializeDebugString(name);
   }
 
   int16_t count;
-  serializeSize<int16_t>(count, Resources.size());
+  serializeSize<int16_t>(count, attributes.size());
 
   if (gv >= GV_MIK)
   {
-    serialize<int16_t>(TechTreeID);
+    serialize<int16_t>(tribe_effect);
     if (gv >= GV_AoKB) // 10.38
     {
-      serialize<int16_t>(TeamBonusID);
+      serialize<int16_t>(team_effect);
 
       if (gv >= GV_SWGB)
       {
@@ -76,13 +76,13 @@ void Civ::serializeObject(void)
     }
   }
 
-  serialize<float>(Resources, count);
+  serialize<float>(attributes, count);
 
-  serialize<uint8_t>(IconSet);
+  serialize<uint8_t>(culture);
 
-  serializeSize<int16_t>(count, Units.size());
+  serializeSize<int16_t>(count, master_objects.size());
   serialize<int32_t>(UnitPointers, count);
-  serializeSubWithPointers<Unit>(Units, count, UnitPointers);
+  serializeSubWithPointers<RGE_Master_Static_Object>(master_objects, count, UnitPointers);
 }
 
 }

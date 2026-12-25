@@ -23,27 +23,27 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-FrameData::FrameData()
+RGE_TOB_Picts::RGE_TOB_Picts()
 {
 }
 
 //------------------------------------------------------------------------------
-FrameData::~FrameData()
+RGE_TOB_Picts::~RGE_TOB_Picts()
 {
 }
 
 //------------------------------------------------------------------------------
-void FrameData::setGameVersion(GameVersion gv)
+void RGE_TOB_Picts::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void FrameData::serializeObject(void)
+void RGE_TOB_Picts::serializeObject(void)
 {
-  serialize<int16_t>(FrameCount);
-  serialize<int16_t>(AngleCount);
-  serialize<int16_t>(ShapeID);
+  serialize<int16_t>(count);
+  serialize<int16_t>(animations);
+  serialize<int16_t>(shape_index);
 }
 
 }

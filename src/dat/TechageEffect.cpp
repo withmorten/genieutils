@@ -24,29 +24,29 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-EffectCommand::EffectCommand()
+RGE_Effect_Command::RGE_Effect_Command()
 {
 }
 
 //------------------------------------------------------------------------------
-EffectCommand::~EffectCommand()
+RGE_Effect_Command::~RGE_Effect_Command()
 {
 }
 
 //------------------------------------------------------------------------------
-void EffectCommand::setGameVersion(GameVersion gv)
+void RGE_Effect_Command::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void EffectCommand::serializeObject(void)
+void RGE_Effect_Command::serializeObject(void)
 {
-  serialize<uint8_t>(Type);
-  serialize<int16_t>(A);
-  serialize<int16_t>(B);
-  serialize<int16_t>(C);
-  serialize<float>(D);
+  serialize<uint8_t>(command);
+  serialize<int16_t>(change_num1);
+  serialize<int16_t>(change_num2);
+  serialize<int16_t>(change_num3);
+  serialize<float>(change_amount);
 }
 
 }

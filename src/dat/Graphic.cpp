@@ -26,24 +26,24 @@
 namespace genie
 {
 
-Graphic::Graphic()
+RGE_Sprite::RGE_Sprite()
 {
 }
 
-Graphic::~Graphic()
+RGE_Sprite::~RGE_Sprite()
 {
 }
 
 //------------------------------------------------------------------------------
-void Graphic::setGameVersion(GameVersion gv)
+void RGE_Sprite::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(Deltas);
-  updateGameVersion(AngleSounds);
+  updateGameVersion(draw_list);
+  updateGameVersion(sound_list);
 }
 
-unsigned short Graphic::getNameSize()
+unsigned short RGE_Sprite::getNameSize()
 {
   if (getGameVersion() < GV_SWGB)
   {
@@ -55,7 +55,7 @@ unsigned short Graphic::getNameSize()
   }
 }
 
-unsigned short Graphic::getName2Size()
+unsigned short RGE_Sprite::getName2Size()
 {
   if (getGameVersion() < GV_SWGB)
   {
@@ -67,19 +67,19 @@ unsigned short Graphic::getName2Size()
   }
 }
 
-void Graphic::serializeObject(void)
+void RGE_Sprite::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
   if (gv > GV_LatestTap && gv < GV_C2 || gv < GV_Tapsa || gv > GV_LatestDE2)
   {
-    serialize(Name, getNameSize());
-    serialize(FileName, getName2Size());
+    serialize(name, getNameSize());
+    serialize(pict_name, getName2Size());
   }
   else
   {
-    serializeDebugString(Name);
-    serializeDebugString(FileName);
+    serializeDebugString(name);
+    serializeDebugString(pict_name);
     if (gv >= GV_C5 && gv <= GV_LatestDE2)
     {
       serializeDebugString(ParticleEffectName);
@@ -93,54 +93,54 @@ void Graphic::serializeObject(void)
   if (gv < GV_TEST)
   {
     serialize<int16_t>(ResourceIdS16);
-    SLP = ResourceIdS16;
+    resource_id = ResourceIdS16;
   }
   else
   {
-    serialize<int32_t>(SLP);
+    serialize<int32_t>(resource_id);
   }
-  serialize<uint8_t>(IsLoaded);     // Unused
-  serialize<uint8_t>(OldColorFlag); // Unused
-  serialize<uint8_t>(Layer);
-  serialize<int16_t>(PlayerColor);
-  serialize<uint8_t>(TransparentSelection);
+  serialize<uint8_t>(loaded);     // Unused
+  serialize<uint8_t>(color_flag); // Unused
+  serialize<uint8_t>(draw_level);
+  serialize<int16_t>(color_table);
+  serialize<uint8_t>(transparent_picking_flag);
 
-  serialize<int16_t>(Coordinates, 4);
+  serialize<int16_t>(box, 4);
 
   int16_t delta_count;
-  serializeSize<int16_t>(delta_count, Deltas.size());
-  serialize<int16_t>(SoundID);
+  serializeSize<int16_t>(delta_count, draw_list.size());
+  serialize<int16_t>(main_sound);
   if (gv >= GV_C4 && gv <= GV_LatestDE2)
   {
     serialize<uint32_t>(WwiseSoundID);
   }
-  serialize<uint8_t>(AngleSoundsUsed);
-  serialize<int16_t>(FrameCount);
-  serialize<int16_t>(AngleCount);
-  serialize<float>(SpeedMultiplier);
-  serialize<float>(FrameDuration);
-  serialize<float>(ReplayDelay);
-  serialize<uint8_t>(SequenceType);
-  serialize<int16_t>(ID);
-  serialize<uint8_t>(MirroringMode);
+  serialize<uint8_t>(micro_man_sound);
+  serialize<int16_t>(frame_num);
+  serialize<int16_t>(facet_num);
+  serialize<float>(base_speed);
+  serialize<float>(duration);
+  serialize<float>(pause_between_loops);
+  serialize<uint8_t>(flag);
+  serialize<int16_t>(id);
+  serialize<uint8_t>(mirror_flag);
 
   if (gv >= GV_AoKB) // 10.72
   {
-    serialize<uint8_t>(EditorFlag); // A sprite editor thing
+    serialize<uint8_t>(editor_flag); // A sprite editor thing
   }
 
-  serializeSub<GraphicDelta>(Deltas, delta_count);
+  serializeSub<RGE_Picture_List>(draw_list, delta_count);
 
-  if (AngleSoundsUsed != 0)
+  if (micro_man_sound != 0)
   {
-    if (isOperation(OP_WRITE) && AngleSounds.size() != AngleCount)
+    if (isOperation(OP_WRITE) && sound_list.size() != facet_num)
     {
       std::cerr << "Warning: Size mismatch between angle sounds and angles!" << std::endl;
       //Be naughty and force the size to be correct.
-      AngleSounds.resize(AngleCount, AngleSounds.front());
+      sound_list.resize(facet_num, sound_list.front());
     }
 
-    serializeSub<GraphicAngleSound>(AngleSounds, AngleCount);
+    serializeSub<RGE_Sound_List>(sound_list, facet_num);
   }
 }
 

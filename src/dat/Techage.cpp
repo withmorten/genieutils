@@ -24,44 +24,44 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-Effect::Effect()
+RGE_Effect::RGE_Effect()
 {
 }
 
 //------------------------------------------------------------------------------
-Effect::~Effect()
+RGE_Effect::~RGE_Effect()
 {
 }
 
 //------------------------------------------------------------------------------
-void Effect::setGameVersion(GameVersion gv)
+void RGE_Effect::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(EffectCommands);
+  updateGameVersion(effect_list);
 }
 
-unsigned short Effect::getNameSize(void)
+unsigned short RGE_Effect::getNameSize(void)
 {
   return 31;
 }
 
 //------------------------------------------------------------------------------
-void Effect::serializeObject(void)
+void RGE_Effect::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
   if (gv > GV_LatestTap && gv < GV_C2 || gv < GV_Tapsa || gv > GV_LatestDE2)
   {
-    serialize(Name, getNameSize());
+    serialize(name, getNameSize());
   }
   else
   {
-    serializeDebugString(Name);
+    serializeDebugString(name);
   }
 
   int16_t command_count;
-  serializeSize<int16_t>(command_count, EffectCommands.size());
-  serializeSub<EffectCommand>(EffectCommands, command_count);
+  serializeSize<int16_t>(command_count, effect_list.size());
+  serializeSub<RGE_Effect_Command>(effect_list, command_count);
 }
 
 }

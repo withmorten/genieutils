@@ -24,21 +24,21 @@
 namespace genie
 {
 
-SoundItem::SoundItem()
+RGE_Sound_Info::RGE_Sound_Info()
 {
 }
 
-SoundItem::~SoundItem()
+RGE_Sound_Info::~RGE_Sound_Info()
 {
 }
 
 //------------------------------------------------------------------------------
-void SoundItem::setGameVersion(GameVersion gv)
+void RGE_Sound_Info::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
-unsigned short SoundItem::getFileNameSize()
+unsigned short RGE_Sound_Info::getFileNameSize()
 {
   if (getGameVersion() < GV_SWGB)
   {
@@ -47,34 +47,34 @@ unsigned short SoundItem::getFileNameSize()
   return 27;
 }
 
-void SoundItem::serializeObject(void)
+void RGE_Sound_Info::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
   if (gv > GV_LatestTap && gv < GV_C2 || gv < GV_Tapsa || gv > GV_LatestDE2)
   {
-    serialize(FileName, getFileNameSize());
+    serialize(name, getFileNameSize());
   }
   else
   {
-    serializeDebugString(FileName);
+    serializeDebugString(name);
   }
 
   if (gv < GV_TEST)
   {
     serialize<int16_t>(ResourceIdS16);
-    ResourceID = ResourceIdS16;
+    resource_id = ResourceIdS16;
   }
   else
   {
-    serialize<int32_t>(ResourceID);
+    serialize<int32_t>(resource_id);
   }
-  serialize<int16_t>(Probability);
+  serialize<int16_t>(percent);
 
   if (gv >= GV_AoKE3)
   {
-    serialize<int16_t>(Civilization);
-    serialize<int16_t>(IconSet);
+    serialize<int16_t>(player_id);
+    serialize<int16_t>(culture);
   }
 }
 

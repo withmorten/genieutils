@@ -29,7 +29,7 @@ unsigned short TerrainRestriction::terrain_count_ = 0;
 
 //------------------------------------------------------------------------------
 TerrainRestriction::TerrainRestriction() :
-  PassableBuildableDmgMultiplier(terrain_count_), TerrainPassGraphics(terrain_count_)
+  PassableBuildableDmgMultiplier(terrain_count_), extra_terrain_info(terrain_count_)
 {
 }
 
@@ -43,7 +43,7 @@ void TerrainRestriction::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(TerrainPassGraphics);
+  updateGameVersion(extra_terrain_info);
 }
 
 //------------------------------------------------------------------------------
@@ -60,7 +60,7 @@ void TerrainRestriction::serializeObject(void)
   GameVersion gv = getGameVersion();
   if (gv >= GV_AoKA || (gv >= GV_T4 && gv <= GV_LatestTap))
   {
-    serializeSub<TerrainPassGraphic>(TerrainPassGraphics, terrain_count_);
+    serializeSub<RGE_Extra_Terrain_Table>(extra_terrain_info, terrain_count_);
   }
 }
 

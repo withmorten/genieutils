@@ -28,19 +28,19 @@ namespace genie
 namespace unit
 {
 
-class DamageGraphic : public ISerializable
+class RGE_Damage_Sprite_Info : public ISerializable
 {
 public:
-  DamageGraphic();
-  virtual ~DamageGraphic();
+  RGE_Damage_Sprite_Info();
+  virtual ~RGE_Damage_Sprite_Info();
   virtual void setGameVersion(GameVersion gv);
 
-  int16_t GraphicID = -1;
-  uint8_t DamagePercent = 0;
+  int16_t sprite = -1;
+  uint8_t damage_percent = 0;
   /// The game writes DamagePercent as 16 bits, so this holds a stray copy of
   /// ApplyMode or 0. Never used, only kept to save files unchanged.
   uint8_t Padding = 0;
-  uint8_t ApplyMode = 0;
+  uint8_t flag = 0;
 
 private:
   virtual void serializeObject(void);

@@ -23,42 +23,42 @@
 namespace genie
 {
 
-Sound::Sound()
+RGE_Sound::RGE_Sound()
 {
 }
 
-Sound::~Sound()
+RGE_Sound::~RGE_Sound()
 {
 }
 
 //------------------------------------------------------------------------------
-void Sound::setGameVersion(GameVersion gv)
+void RGE_Sound::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(Items);
+  updateGameVersion(sounds);
 }
 
-void Sound::serializeObject(void)
+void RGE_Sound::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serialize<int16_t>(ID);
-  serialize<int16_t>(PlayDelay);
+  serialize<int16_t>(id);
+  serialize<int16_t>(play_at_update_count);
 
   int16_t file_count;
-  serializeSize<int16_t>(file_count, Items.size());
+  serializeSize<int16_t>(file_count, sounds.size());
 
   if (gv >= GV_TEST)
   {
-    serialize<int32_t>(CacheTime);
+    serialize<int32_t>(cache_time);
     if (gv >= GV_T8 && gv <= GV_LatestTap || gv >= GV_C11 && gv <= GV_LatestDE2)
     {
       serialize<int16_t>(TotalProbability);
     }
   }
 
-  serializeSub<SoundItem>(Items, file_count);
+  serializeSub<RGE_Sound_Info>(sounds, file_count);
 }
 
 }

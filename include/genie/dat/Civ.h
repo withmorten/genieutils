@@ -27,40 +27,40 @@ namespace genie
 {
 
 /// Class holding information about a civilization
-class Civ : public ISerializable
+class RGE_Master_Player : public ISerializable
 {
 public:
-  Civ();
-  virtual ~Civ();
+  RGE_Master_Player();
+  virtual ~RGE_Master_Player();
   virtual void setGameVersion(GameVersion gv);
 
   /// Always one
-  uint8_t PlayerType = 1;
+  uint8_t type = 1;
 
   /// Returns size for both names
   static unsigned short getNameSize();
 
   /// Internal name
-  std::string Name = "";
+  std::string name = "";
 
   /// MinGameVersion: SWGB
   std::string Name2 = "";
 
   /// ID of the technology tree for a civ.
-  int16_t TechTreeID = -1;
+  int16_t tribe_effect = -1;
 
   /// ID of the team bonus
-  int16_t TeamBonusID = -1; // not in aoe/ror
+  int16_t team_effect = -1; // not in aoe/ror
 
   /// Resources can easily added and removed using this vector.
-  std::vector<float> Resources;
+  std::vector<float> attributes;
 
-  uint8_t IconSet = 0;
+  uint8_t culture = 0;
 
   std::vector<int32_t> UnitPointers;
 
   /// Units defined for this civ.
-  std::vector<Unit> Units;
+  std::vector<RGE_Master_Static_Object> master_objects;
 
   std::vector<int16_t> UniqueUnitsTechs = {-1, -1, -1, -1}; // Unknown in >=SWGB (cnt=4)
 

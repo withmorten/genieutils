@@ -23,31 +23,31 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-TerrainBlock::TerrainBlock()
+RGE_Map::RGE_Map()
 {
 }
 
 //------------------------------------------------------------------------------
-TerrainBlock::~TerrainBlock()
+RGE_Map::~RGE_Map()
 {
 }
 
 //------------------------------------------------------------------------------
-void TerrainBlock::setGameVersion(GameVersion gv)
+void RGE_Map::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  Terrains.resize(Terrain::getTerrainCount(gv));
-  updateGameVersion(Terrains);
-  updateGameVersion(TerrainBorders);
+  terrain_types.resize(RGE_Tile_Set::getTerrainCount(gv));
+  updateGameVersion(terrain_types);
+  updateGameVersion(border_types);
 
-  TileSizes.resize(SharedTerrain::TILE_TYPE_COUNT);
+  tilesizes.resize(SharedTerrain::TILE_TYPE_COUNT);
   SomeBytes.resize(getBytesSize());
   SomeInt32.resize(getSomethingSize());
 }
 
 //------------------------------------------------------------------------------
-unsigned short TerrainBlock::getBytesSize(void)
+unsigned short RGE_Map::getBytesSize(void)
 {
   GameVersion gv = getGameVersion();
   if (gv >= GV_SWGB)
@@ -73,7 +73,7 @@ unsigned short TerrainBlock::getBytesSize(void)
 }
 
 //------------------------------------------------------------------------------
-unsigned short TerrainBlock::getSomethingSize(void)
+unsigned short RGE_Map::getSomethingSize(void)
 {
   GameVersion gv = getGameVersion();
   if (gv >= GV_AoK)
@@ -106,18 +106,18 @@ unsigned short TerrainBlock::getSomethingSize(void)
 /// AoK             37208
 /// TC              42208
 /// SWGB & CC       49640
-void TerrainBlock::serializeObject(void)
+void RGE_Map::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
   serialize<uint32_t>(VirtualFunctionPtr); // __vfptr
-  serialize<uint32_t>(MapPointer);
-  serialize<int32_t>(MapWidth);
-  serialize<int32_t>(MapHeight);
-  serialize<int32_t>(WorldWidth);
-  serialize<int32_t>(WorldHeight);
+  serialize<uint32_t>(map);
+  serialize<int32_t>(map_width);
+  serialize<int32_t>(map_height);
+  serialize<int32_t>(world_width);
+  serialize<int32_t>(world_height);
 
-  serializeSub<TileSize>(TileSizes, SharedTerrain::TILE_TYPE_COUNT);
+  serializeSub<RGE_Tile_Size>(tilesizes, SharedTerrain::TILE_TYPE_COUNT);
   if (gv >= GV_AoE)
   {
     serialize<int16_t>(PaddingTS); // Padding for TileSizes (32-bit aligned)
@@ -125,81 +125,81 @@ void TerrainBlock::serializeObject(void)
 
   if (isOperation(OP_READ))
   {
-    serializeSub<Terrain>(Terrains, Terrain::getTerrainCount(gv));
+    serializeSub<RGE_Tile_Set>(terrain_types, RGE_Tile_Set::getTerrainCount(gv));
   }
   else
   {
-    serializeSub<Terrain>(Terrains, Terrains.size());
+    serializeSub<RGE_Tile_Set>(terrain_types, terrain_types.size());
   }
 
-  std::cout << "Terrains: " << Terrains.size() << std::endl;
+  std::cout << "Terrains: " << terrain_types.size() << std::endl;
 
   if (gv < GV_AoEB)
   {
-    serialize<int16_t>(AoEAlphaUnknown, (16 * 1888) / 2);
+    serialize<int16_t>(overlay_types, (16 * 1888) / 2);
   }
   if (gv < GV_C9 || gv > GV_LatestDE2)
   {
     // TerrainBorders seem to be unused (are empty) in GV > AoK Alpha
     if (gv != GV_CCV && gv != GV_CCV2 && gv != GV_TCV)
     {
-      serializeSub<TerrainBorder>(TerrainBorders, 16);
+      serializeSub<RGE_Border_Set>(border_types, 16);
     }
 
     // Probably filled after loading map in game.
-    serialize<uint32_t>(MapRowOffset);
+    serialize<uint32_t>(map_row_offset);
   }
 
   if (gv >= GV_AoKA)
   {
-    serialize<float>(MapMinX);
-    serialize<float>(MapMinY);
-    serialize<float>(MapMaxX);
-    serialize<float>(MapMaxY);
+    serialize<float>(map_min_x);
+    serialize<float>(map_min_y);
+    serialize<float>(map_max_x);
+    serialize<float>(map_max_y);
     if (gv >= GV_AoK)
     {
-      serialize<float>(MapMaxXplus1);
-      serialize<float>(MapMaxYplus1);
+      serialize<float>(map_max_xplus1);
+      serialize<float>(map_max_yplus1);
     }
   }
 
-  serialize<int16_t>(TerrainsUsed2);
+  serialize<int16_t>(num_terrain);
   if (gv < GV_AoEB)
   {
-    serialize<int16_t>(RemovedBlocksUsed);
+    serialize<int16_t>(num_overlays);
   }
-  serialize<int16_t>(BordersUsed);
-  serialize<int16_t>(MaxTerrain);
-  serialize<int16_t>(TileWidth);
-  serialize<int16_t>(TileHeight);
-  serialize<int16_t>(TileHalfHeight);
-  serialize<int16_t>(TileHalfWidth);
-  serialize<int16_t>(ElevHeight);
-  serialize<int16_t>(CurRow);
-  serialize<int16_t>(CurCol);
-  serialize<int16_t>(BlockBegRow);
-  serialize<int16_t>(BlockEndRow);
-  serialize<int16_t>(BlockBegCol);
-  serialize<int16_t>(BlockEndCol);
+  serialize<int16_t>(num_borders);
+  serialize<int16_t>(max_terrain);
+  serialize<int16_t>(tile_width);
+  serialize<int16_t>(tile_height);
+  serialize<int16_t>(tile_half_height);
+  serialize<int16_t>(tile_half_width);
+  serialize<int16_t>(elev_height);
+  serialize<int16_t>(cur_row);
+  serialize<int16_t>(cur_col);
+  serialize<int16_t>(block_beg_row);
+  serialize<int16_t>(block_end_row);
+  serialize<int16_t>(block_beg_col);
+  serialize<int16_t>(block_end_col);
 
   if (gv >= GV_AoKE3)
   {
-    serialize<uint32_t>(SearchMapPtr);
-    serialize<uint32_t>(SearchMapRowsPtr);
-    serialize<uint8_t>(AnyFrameChange);
+    serialize<uint32_t>(search_map);
+    serialize<uint32_t>(search_map_rows);
+    serialize<uint8_t>(any_frame_change);
   }
   else
   {
     // Padding fix
-    uint32_t any = AnyFrameChange;
+    uint32_t any = any_frame_change;
     serialize<uint32_t>(any);
-    AnyFrameChange = any;
+    any_frame_change = any;
 
-    serialize<uint32_t>(SearchMapPtr);
-    serialize<uint32_t>(SearchMapRowsPtr);
+    serialize<uint32_t>(search_map);
+    serialize<uint32_t>(search_map_rows);
   }
-  serialize<uint8_t>(MapVisibleFlag);
-  serialize<uint8_t>(FogFlag); // Always 1
+  serialize<uint8_t>(map_visible_flag);
+  serialize<uint8_t>(fog_flag); // Always 1
 
   //From here on data is filled in game anyway.
   if (gv < GV_C9 || gv > GV_LatestDE2)
@@ -213,29 +213,29 @@ void TerrainBlock::serializeObject(void)
 }
 
 //------------------------------------------------------------------------------
-TileSize::TileSize()
+RGE_Tile_Size::RGE_Tile_Size()
 {
 }
 
 //------------------------------------------------------------------------------
-TileSize::~TileSize()
+RGE_Tile_Size::~RGE_Tile_Size()
 {
 }
 
 //------------------------------------------------------------------------------
-void TileSize::setGameVersion(GameVersion gv)
+void RGE_Tile_Size::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void TileSize::serializeObject(void)
+void RGE_Tile_Size::serializeObject(void)
 {
-  serialize<int16_t>(Width);
-  serialize<int16_t>(Height);
+  serialize<int16_t>(width);
+  serialize<int16_t>(height);
   if (getGameVersion() >= GV_AoE)
   {
-    serialize<int16_t>(DeltaY);
+    serialize<int16_t>(y_delta);
   }
 }
 

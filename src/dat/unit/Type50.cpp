@@ -27,72 +27,72 @@ namespace genie
 namespace unit
 {
 
-Type50::Type50() //: Bird()
+RGE_Master_Combat_Object::RGE_Master_Combat_Object() //: Bird()
 {
 }
 
-Type50::~Type50()
+RGE_Master_Combat_Object::~RGE_Master_Combat_Object()
 {
 }
 
 //------------------------------------------------------------------------------
-void Type50::setGameVersion(GameVersion gv)
+void RGE_Master_Combat_Object::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(Attacks);
-  updateGameVersion(Armours);
+  updateGameVersion(weapon);
+  updateGameVersion(armor);
 }
 
-void Type50::serializeObject(void)
+void RGE_Master_Combat_Object::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
   if (gv < GV_TC // 11.52
     && (gv > GV_LatestTap || gv < GV_T3))
   {
     serialize<uint8_t>(BaseArmorU8);
-    BaseArmor = BaseArmorU8;
+    base_armor = BaseArmorU8;
   }
   else
   {
-    serialize<int16_t>(BaseArmor);
+    serialize<int16_t>(base_armor);
   }
 
   int16_t attack_count;
-  serializeSize<int16_t>(attack_count, Attacks.size());
-  serializeSub<unit::AttackOrArmor>(Attacks, attack_count);
+  serializeSize<int16_t>(attack_count, weapon.size());
+  serializeSub<unit::RGE_Armor_Weapon_Info>(weapon, attack_count);
 
-  serializeSize<int16_t>(attack_count, Armours.size());
-  serializeSub<unit::AttackOrArmor>(Armours, attack_count);
+  serializeSize<int16_t>(attack_count, armor.size());
+  serializeSub<unit::RGE_Armor_Weapon_Info>(armor, attack_count);
 
-  serialize<int16_t>(DefenseTerrainBonus);
+  serialize<int16_t>(defense_terrain_bonus);
   if (gv <= GV_LatestDE2 && gv >= GV_C16)
   {
     serialize<float>(BonusDamageResistance);
   }
-  serialize<float>(MaxRange);
-  serialize<float>(BlastWidth);
-  serialize<float>(ReloadTime);
-  serialize<int16_t>(ProjectileUnitID);
-  serialize<int16_t>(AccuracyPercent);
-  serialize<uint8_t>(BreakOffCombat); // Not used anymore
-  serialize<int16_t>(FrameDelay);
-  serialize<float>(GraphicDisplacement, 3);
-  serialize<uint8_t>(BlastAttackLevel);
-  serialize<float>(MinRange);
+  serialize<float>(weapon_range);
+  serialize<float>(area_effect_range);
+  serialize<float>(speed_of_attack);
+  serialize<int16_t>(missile_id);
+  serialize<int16_t>(base_hit_chance);
+  serialize<uint8_t>(break_off_combat); // Not used anymore
+  serialize<int16_t>(fire_missile_at_frame);
+  serialize<float>(weapon_offset, 3);
+  serialize<uint8_t>(area_effect_level);
+  serialize<float>(minimum_weapon_range);
 
   if (gv >= GV_AoKB) // 10.36
   {
-    serialize<float>(AccuracyDispersion);
+    serialize<float>(missed_missile_spread);
   }
 
-  serialize<int16_t>(AttackGraphic);
+  serialize<int16_t>(fight_sprite);
   if (gv >= GV_AoEB) // 7.01
   {
-    serialize<int16_t>(DisplayedMeleeArmour);
-    serialize<int16_t>(DisplayedAttack);
-    serialize<float>(DisplayedRange);
-    serialize<float>(DisplayedReloadTime);
+    serialize<int16_t>(orig_armor);
+    serialize<int16_t>(orig_weapon);
+    serialize<float>(orig_weapon_range);
+    serialize<float>(orig_speed_of_attack);
     if (gv <= GV_LatestDE2 && gv >= GV_C20)
     {
       serialize<float>(BlastDamage);

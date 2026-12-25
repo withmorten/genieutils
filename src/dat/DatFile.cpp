@@ -49,18 +49,18 @@ void DatFile::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(TerrainRestrictions);
-  updateGameVersion(PlayerColours);
-  updateGameVersion(Sounds);
-  updateGameVersion(Graphics);
-  updateGameVersion(Effects);
+  updateGameVersion(terrains);
+  updateGameVersion(color_tables);
+  updateGameVersion(sounds);
+  updateGameVersion(sprites);
+  updateGameVersion(effects);
   updateGameVersion(UnitLines);
-  updateGameVersion(UnitHeaders);
-  updateGameVersion(Civs);
-  updateGameVersion(Techs);
-  TerrainBlock.setGameVersion(gv);
-  RandomMaps.setGameVersion(gv);
-  TechTree.setGameVersion(gv);
+  updateGameVersion(tasks);
+  updateGameVersion(master_players);
+  updateGameVersion(tech_tree);
+  map.setGameVersion(gv);
+  random_map.setGameVersion(gv);
+  tech_tree_help.setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
@@ -128,7 +128,7 @@ void DatFile::serializeObject(void)
 
   if (gv >= GV_SWGB)
   {
-    serializeSize<int16_t>(count16, Civs.size());
+    serializeSize<int16_t>(count16, master_players.size());
     serialize<int32_t>(WaypointSprite);
     serialize<int32_t>(MoveToSprite);
     serialize<int32_t>(GarrisonSound);
@@ -144,14 +144,14 @@ void DatFile::serializeObject(void)
     }
   }
 
-  serializeSize<int16_t>(count16, TerrainRestrictions.size());
-  serialize<int16_t>(TerrainsUsed1);
+  serializeSize<int16_t>(count16, terrains.size());
+  serialize<int16_t>(terrain_size);
 
   if (verbose_)
   {
     std::cout << FileVersion;
     std::cout << std::endl << "TerRestrictionCount: " << count16 << std::endl;
-    std::cout << "TerCount: " << TerrainsUsed1 << std::endl;
+    std::cout << "TerCount: " << terrain_size << std::endl;
   }
 
   serialize<int32_t>(FloatPtrTerrainTables, count16);
@@ -161,44 +161,44 @@ void DatFile::serializeObject(void)
     serialize<int32_t>(TerrainPassGraphicPointers, count16);
   }
 
-  TerrainRestriction::setTerrainCount(TerrainsUsed1);
-  serializeSub<TerrainRestriction>(TerrainRestrictions, count16);
+  TerrainRestriction::setTerrainCount(terrain_size);
+  serializeSub<TerrainRestriction>(terrains, count16);
 
-  serializeSize<int16_t>(count16, PlayerColours.size());
+  serializeSize<int16_t>(count16, color_tables.size());
 
   if (verbose_)
   {
     std::cout << "PlayerColours: " << count16 << std::endl;
   }
 
-  serializeSub<PlayerColour>(PlayerColours, count16);
+  serializeSub<RGE_Color_Table>(color_tables, count16);
 
-  serializeSize<int16_t>(count16, Sounds.size());
+  serializeSize<int16_t>(count16, sounds.size());
 
   if (verbose_)
   {
     std::cout << "Sounds: " << count16 << std::endl;
   }
 
-  serializeSub<Sound>(Sounds, count16);
+  serializeSub<RGE_Sound>(sounds, count16);
 
-  serializeSize<int16_t>(count16, Graphics.size());
+  serializeSize<int16_t>(count16, sprites.size());
   if (gv < GV_AoE)
   {
-    serializeSub<Graphic>(Graphics, count16);
+    serializeSub<RGE_Sprite>(sprites, count16);
   }
   else
   {
     serialize<int32_t>(GraphicPointers, count16);
-    serializeSubWithPointers<Graphic>(Graphics, count16, GraphicPointers);
+    serializeSubWithPointers<RGE_Sprite>(sprites, count16, GraphicPointers);
   }
 
   auto pos_cnt = tellg();
   if (verbose_)
   {
-    std::cout << "Graphics: " << Graphics.size() << std::endl;
+    std::cout << "Graphics: " << sprites.size() << std::endl;
   }
-  serialize<ISerializable>(TerrainBlock);
+  serialize<ISerializable>(map);
 
   if (verbose_)
   {
@@ -210,16 +210,16 @@ void DatFile::serializeObject(void)
   // This data seems to be needed only in AoE and RoR.
   // In later games it is removable.
   // It exists in Star Wars games too, but is not used.
-  serialize<ISerializable>(RandomMaps);
+  serialize<ISerializable>(random_map);
 
-  serializeSize<int32_t>(count32, Effects.size());
+  serializeSize<int32_t>(count32, effects.size());
 
   if (verbose_)
   {
     std::cout << "Effects: " << count32 << std::endl;
   }
 
-  serializeSub<Effect>(Effects, count32);
+  serializeSub<RGE_Effect>(effects, count32);
 
   if (gv >= GV_SWGB) //pos: 0x111936
   {
@@ -229,38 +229,38 @@ void DatFile::serializeObject(void)
 
   if (gv >= GV_AoK)
   {
-    serializeSize<int32_t>(count32, UnitHeaders.size());
+    serializeSize<int32_t>(count32, tasks.size());
 
     if (verbose_)
     {
       std::cout << "Units: " << count32 << std::endl;
     }
 
-    serializeSub<UnitHeader>(UnitHeaders, count32);
+    serializeSub<RGE_Task_List>(tasks, count32);
   }
 
-  serializeSize<int16_t>(count16, Civs.size());
+  serializeSize<int16_t>(count16, master_players.size());
 
   if (verbose_)
   {
     std::cout << "Civs: " << count16 << std::endl;
   }
 
-  serializeSub<Civ>(Civs, count16);
+  serializeSub<RGE_Master_Player>(master_players, count16);
 
   if (gv >= GV_SWGB)
   {
     serialize<uint8_t>(TechsStartMarker);
   }
 
-  serializeSize<int16_t>(count16, Techs.size());
+  serializeSize<int16_t>(count16, tech_tree.size());
 
   if (verbose_)
   {
     std::cout << "Techs: " << count16 << std::endl;
   }
 
-  serializeSub<Tech>(Techs, count16);
+  serializeSub<Tech_Tree>(tech_tree, count16);
 
   if (verbose_)
   {
@@ -275,15 +275,15 @@ void DatFile::serializeObject(void)
 
   if (gv >= GV_AoKA) // 9.38
   {
-    serialize<int32_t>(TimeSlice);
-    serialize<int32_t>(UnitKillRate);
-    serialize<int32_t>(UnitKillTotal);
-    serialize<int32_t>(UnitHitPointRate);
-    serialize<int32_t>(UnitHitPointTotal);
-    serialize<int32_t>(RazingKillRate);
-    serialize<int32_t>(RazingKillTotal);
+    serialize<int32_t>(time_slice);
+    serialize<int32_t>(unit_kill_rate);
+    serialize<int32_t>(unit_kill_total);
+    serialize<int32_t>(unit_hit_point_rate);
+    serialize<int32_t>(unit_hit_point_total);
+    serialize<int32_t>(razing_kill_rate);
+    serialize<int32_t>(razing_kill_total);
 
-    serialize<ISerializable>(TechTree);
+    serialize<ISerializable>(tech_tree_help);
   }
 
   if (verbose_)
@@ -300,26 +300,26 @@ void DatFile::unload()
 {
   FloatPtrTerrainTables.clear();
   TerrainPassGraphicPointers.clear();
-  TerrainRestrictions.clear();
-  PlayerColours.clear();
-  Sounds.clear();
+  terrains.clear();
+  color_tables.clear();
+  sounds.clear();
   GraphicPointers.clear();
-  Graphics.clear();
-  TerrainBlock.Terrains.clear();
-  TerrainBlock.TerrainBorders.clear();
-  TerrainBlock.AoEAlphaUnknown.clear();
-  TerrainBlock.SomeBytes.clear();
-  TerrainBlock.SomeInt32.clear();
-  RandomMaps.Maps.clear();
-  Effects.clear();
+  sprites.clear();
+  map.terrain_types.clear();
+  map.border_types.clear();
+  map.overlay_types.clear();
+  map.SomeBytes.clear();
+  map.SomeInt32.clear();
+  random_map.maps.clear();
+  effects.clear();
   UnitLines.clear();
-  UnitHeaders.clear();
-  Civs.clear();
-  Techs.clear();
-  TechTree.TechTreeAges.clear();
-  TechTree.BuildingConnections.clear();
-  TechTree.UnitConnections.clear();
-  TechTree.ResearchConnections.clear();
+  tasks.clear();
+  master_players.clear();
+  tech_tree.clear();
+  tech_tree_help.tech_tree_ages.clear();
+  tech_tree_help.tech_tree_buildings.clear();
+  tech_tree_help.tech_tree_units.clear();
+  tech_tree_help.tech_tree_techs.clear();
 }
 
 }

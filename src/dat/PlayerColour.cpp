@@ -24,44 +24,44 @@
 namespace genie
 {
 
-PlayerColour::PlayerColour()
+RGE_Color_Table::RGE_Color_Table()
 {
 }
 
-PlayerColour::~PlayerColour()
+RGE_Color_Table::~RGE_Color_Table()
 {
 }
 
 //------------------------------------------------------------------------------
-void PlayerColour::setGameVersion(GameVersion gv)
+void RGE_Color_Table::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
-void PlayerColour::serializeObject(void)
+void RGE_Color_Table::serializeObject(void)
 {
   if (getGameVersion() < GV_AoKE3)
   {
-    serialize(Name, NAME_SIZE);
+    serialize(color_table_name, NAME_SIZE);
     serialize<int16_t>(IdS16);
-    serialize<int16_t>(ResourceID);
+    serialize<int16_t>(resource_id);
     serialize<uint8_t>(MinimapColorU8);
-    serialize<uint8_t>(Type);
+    serialize<uint8_t>(type);
 
-    ID = IdS16;
-    MinimapColour = MinimapColorU8;
+    id = IdS16;
+    MiniMapColor1 = MinimapColorU8;
   }
   else
   {
-    serialize<int32_t>(ID);
-    serialize<int32_t>(PlayerColorBase);
+    serialize<int32_t>(id);
+    serialize<int32_t>(ColorTransformBase);
     serialize<int32_t>(UnitOutlineColor);
-    serialize<int32_t>(UnitSelectionColor1);
-    serialize<int32_t>(UnitSelectionColor2);
-    serialize<int32_t>(MinimapColour);
-    serialize<int32_t>(MinimapColor2);
-    serialize<int32_t>(MinimapColor3);
-    serialize<int32_t>(StatisticsText);
+    serialize<int32_t>(SelectionColor1);
+    serialize<int32_t>(SelectionColor2);
+    serialize<int32_t>(MiniMapColor1);
+    serialize<int32_t>(MiniMapColor2);
+    serialize<int32_t>(MiniMapColor3);
+    serialize<int32_t>(reference_id);
   }
 }
 

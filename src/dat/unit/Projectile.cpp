@@ -26,28 +26,28 @@ namespace genie
 namespace unit
 {
 
-Projectile::Projectile() //: Type50()
+RGE_Master_Missile_Object::RGE_Master_Missile_Object() //: Type50()
 {
 }
 
-Projectile::~Projectile()
+RGE_Master_Missile_Object::~RGE_Master_Missile_Object()
 {
 }
 
 //------------------------------------------------------------------------------
-void Projectile::setGameVersion(GameVersion gv)
+void RGE_Master_Missile_Object::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
-void Projectile::serializeObject(void)
+void RGE_Master_Missile_Object::serializeObject(void)
 {
-  serialize<uint8_t>(ProjectileType);
-  serialize<uint8_t>(SmartMode);
-  serialize<uint8_t>(HitMode);
-  serialize<uint8_t>(VanishMode);
-  serialize<uint8_t>(AreaEffectSpecials);
-  serialize<float>(ProjectileArc);
+  serialize<uint8_t>(missile_type);
+  serialize<uint8_t>(targetting_type);
+  serialize<uint8_t>(missile_hit_info);
+  serialize<uint8_t>(missile_die_info);
+  serialize<uint8_t>(area_effect_specials);
+  serialize<float>(ballistics_ratio);
 }
 
 }

@@ -26,30 +26,30 @@ namespace genie
 namespace unit
 {
 
-Building::Building() : //Creatable(),
-  Annexes(BUILDING_ANNEXES_SIZE), LootingTable(LOOTABLE_RES_COUNT)
+TRIBE_Master_Building_Object::TRIBE_Master_Building_Object() : //Creatable(),
+  Annexes(BUILDING_ANNEXES_SIZE), pillage_attr(LOOTABLE_RES_COUNT)
 {
 }
 
-Building::~Building()
+TRIBE_Master_Building_Object::~TRIBE_Master_Building_Object()
 {
 }
 
 //------------------------------------------------------------------------------
-void Building::setGameVersion(GameVersion gv)
+void TRIBE_Master_Building_Object::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
-void Building::serializeObject(void)
+void TRIBE_Master_Building_Object::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serialize<int16_t>(ConstructionGraphicID);
+  serialize<int16_t>(construction_sprite);
 
   if (gv >= GV_TC) // 11.53
   {
-    serialize<int16_t>(SnowGraphicID);
+    serialize<int16_t>(snow_sprite);
 
     if (gv <= GV_LatestDE2 && gv >= GV_C10)
     {
@@ -68,27 +68,27 @@ void Building::serializeObject(void)
     }
   }
 
-  serialize<uint8_t>(AdjacentMode);
-  serialize<int16_t>(GraphicsAngle);
-  serialize<uint8_t>(DisappearsWhenBuilt);
-  serialize<int16_t>(StackUnitID);
-  serialize<int16_t>(FoundationTerrainID);
-  serialize<int16_t>(OldOverlayID); // No longer used
-  serialize<int16_t>(TechID);
+  serialize<uint8_t>(building_connect_flag);
+  serialize<int16_t>(building_facet);
+  serialize<uint8_t>(build_and_go_away);
+  serialize<int16_t>(on_build_make_obj);
+  serialize<int16_t>(on_build_make_tile);
+  serialize<int16_t>(on_build_make_overlay); // No longer used
+  serialize<int16_t>(on_build_make_tech);
 
   if (gv >= GV_AoKE3)
   {
-    serialize<uint8_t>(CanBurn);
+    serialize<uint8_t>(can_burn);
     serializeSub<unit::BuildingAnnex>(Annexes, BUILDING_ANNEXES_SIZE); // 40 bytes
     if (gv >= GV_AoKA)
     {
-      serialize<int16_t>(HeadUnit); // 9.89
+      serialize<int16_t>(construction_id); // 9.89
     }
-    serialize<int16_t>(TransformUnit);
-    serialize<int16_t>(TransformSound);
+    serialize<int16_t>(open_close_id);
+    serialize<int16_t>(open_close_sound);
   }
 
-  serialize<int16_t>(ConstructionSound);
+  serialize<int16_t>(construction_sound);
 
   if (gv >= GV_AoKE3)
   {
@@ -97,13 +97,13 @@ void Building::serializeObject(void)
       serialize<uint32_t>(WwiseTransformSoundID);
       serialize<uint32_t>(WwiseConstructionSoundID);
     }
-    serialize<uint8_t>(GarrisonType);
-    serialize<float>(GarrisonHealRate);
-    serialize<float>(GarrisonRepairRate);
+    serialize<uint8_t>(garrison_units);
+    serialize<float>(garrison_heal_rate);
+    serialize<float>(garrison_repair_rate);
     {
-      serialize<int16_t>(PileUnit); // 9.06
+      serialize<int16_t>(salvage_id); // 9.06
       // 9.06 - 9.25 -> 5 x 2 x int16_t
-      serialize<uint8_t>(LootingTable, LOOTABLE_RES_COUNT); // 9.26
+      serialize<uint8_t>(pillage_attr, LOOTABLE_RES_COUNT); // 9.26
     }
   }
 }

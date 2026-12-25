@@ -33,32 +33,32 @@ namespace genie
 namespace unit
 {
 
-class Creatable : public ISerializable
+class TRIBE_Master_Combat_Object : public ISerializable
 {
 public:
-  Creatable();
-  virtual ~Creatable();
+  TRIBE_Master_Combat_Object();
+  virtual ~TRIBE_Master_Combat_Object();
   virtual void setGameVersion(GameVersion gv);
 
   static unsigned short getResourceCostsSize();
 
-  typedef ResourceUsage<int16_t, int16_t, int16_t> ResourceCost;
+  typedef Attribute_Cost<int16_t, int16_t, int16_t> ResourceCost;
 
-  std::vector<ResourceCost> ResourceCosts;
+  std::vector<ResourceCost> build_inventory;
   std::vector<TrainLocation> TrainLocations = std::vector<TrainLocation>(1);
-  float RearAttackModifier = 0;
-  float FlankAttackModifier = 0;
-  uint8_t CreatableType = 0;
-  uint8_t HeroMode = 0;
-  int32_t GarrisonGraphic = -1;
-  float TotalProjectiles = 0;
-  uint8_t MaxTotalProjectiles = 0;
+  float rear_attack_modifier = 0;
+  float flank_attack_modifier = 0;
+  uint8_t tribe_unit_type = 0;
+  uint8_t hero_flag = 0;
+  int32_t garrison_sprite = -1;
+  float volley_fire_amount = 0;
+  uint8_t max_attacks_in_volley = 0;
 
   /// The area from which projectiles spawn. Size and randomness.
-  std::vector<float> ProjectileSpawningArea = {0, 0, 0};
+  std::vector<float> volley_spread = {0, 0, 0};
 
-  int32_t SecondaryProjectileUnit = -1;
-  int32_t SpecialGraphic = -1;
+  int32_t volley_missile_id = -1;
+  int32_t special_attack_sprite_id = -1;
 
   //TODO:
   /*
@@ -69,12 +69,12 @@ public:
     wall end piece, but if a wall is placed between two other walls, it will
     have a different graphic.
    */
-  uint8_t SpecialAbility = 0;
+  uint8_t special_attack_flag = 0;
   int16_t ButtonIconID = -1;
   int32_t ButtonShortTooltipID = -1;
   int32_t ButtonExtendedTooltipID = -1;
   int16_t ButtonHotkeyAction = -1;
-  int16_t DisplayedPierceArmour = 0;
+  int16_t orig_pierce_armor = 0;
   int16_t SpawningGraphic = -1;
   int16_t UpgradeGraphic = -1;
   int16_t HeroGlowGraphic = -1;

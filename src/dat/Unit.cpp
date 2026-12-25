@@ -24,144 +24,144 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-Unit::Unit() : ResourceStorages(3)
+RGE_Master_Static_Object::RGE_Master_Static_Object() : attribute_held(3)
 {
 }
 
 //------------------------------------------------------------------------------
-Unit::~Unit()
+RGE_Master_Static_Object::~RGE_Master_Static_Object()
 {
 }
 
 //------------------------------------------------------------------------------
-void Unit::setGameVersion(GameVersion gv)
+void RGE_Master_Static_Object::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(DamageGraphics);
-  DeadFish.setGameVersion(gv);
-  Bird.setGameVersion(gv);
-  Type50.setGameVersion(gv);
-  Projectile.setGameVersion(gv);
-  Creatable.setGameVersion(gv);
-  Building.setGameVersion(gv);
+  updateGameVersion(damage_sprites);
+  Moving.setGameVersion(gv);
+  Action.setGameVersion(gv);
+  Combat.setGameVersion(gv);
+  Missile.setGameVersion(gv);
+  Tribe_Combat.setGameVersion(gv);
+  Tribe_Building.setGameVersion(gv);
 }
 
 //------------------------------------------------------------------------------
-void Unit::serializeObject(void)
+void RGE_Master_Static_Object::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
   //Type 10+
   if (gv < GV_AoEB && isOperation(OP_WRITE))
   {
-    Type /= 10;
+    master_type /= 10;
   }
-  serialize<uint8_t>(Type); // 7 = 70 in AoE alphas etc
+  serialize<uint8_t>(master_type); // 7 = 70 in AoE alphas etc
   if (gv < GV_AoEB && isOperation(OP_READ))
   {
-    Type *= 10;
+    master_type *= 10;
   }
 
   int16_t name_len = 0;
   if (gv > GV_LatestTap && gv < GV_C2 || gv < GV_Tapsa || gv > GV_LatestDE2)
   {
-    serializeSize<int16_t>(name_len, Name);
+    serializeSize<int16_t>(name_len, name);
   }
-  serialize<int16_t>(ID);
+  serialize<int16_t>(id);
   if (gv <= GV_LatestDE2 && gv >= GV_C15)
   {
-    serialize<int32_t>(LanguageDLLName);
-    serialize<int32_t>(LanguageDLLCreation);
+    serialize<int32_t>(string_id);
+    serialize<int32_t>(string_id2);
   }
   else
   {
     serialize<int16_t>(LanguageDLLNameU16);
-    LanguageDLLName = LanguageDLLNameU16;
+    string_id = LanguageDLLNameU16;
     if (gv >= GV_MATT)
     {
       serialize<int16_t>(LanguageDLLCreationU16);
-      LanguageDLLCreation = LanguageDLLCreationU16;
+      string_id2 = LanguageDLLCreationU16;
     }
   }
-  serialize<int16_t>(Class);
-  serializePair<int16_t>(StandingGraphic, (gv >= GV_AoKB) ? false : true);
-  serialize<int16_t>(DyingGraphic);
-  serialize<int16_t>(UndeadGraphic);
-  serialize<uint8_t>(UndeadMode);
-  serialize<int16_t>(HitPoints);
-  serialize<float>(LineOfSight);
-  serialize<uint8_t>(GarrisonCapacity);
-  serialize<float>(CollisionSize.x);
-  serialize<float>(CollisionSize.y);
-  serialize<float>(CollisionSize.z);
-  serialize<int16_t>(TrainSound);
+  serialize<int16_t>(object_group);
+  serializePair<int16_t>(sprite, (gv >= GV_AoKB) ? false : true);
+  serialize<int16_t>(death_sprite);
+  serialize<int16_t>(undead_sprite);
+  serialize<uint8_t>(undead_flag);
+  serialize<int16_t>(hp);
+  serialize<float>(los);
+  serialize<uint8_t>(obj_max);
+  serialize<float>(radius.x);
+  serialize<float>(radius.y);
+  serialize<float>(radius.z);
+  serialize<int16_t>(created_sound);
   if (gv >= GV_AoKE3)
   {
-    serialize<int16_t>(DamageSound);
+    serialize<int16_t>(damage_sound);
   }
-  serialize<int16_t>(DeadUnitID);
+  serialize<int16_t>(death_spawn_obj_id);
   if (gv >= GV_T6 && gv <= GV_LatestTap || gv >= GV_C7 && gv <= GV_LatestDE2)
   {
     serialize<int16_t>(BloodUnitID);
   }
-  serialize<uint8_t>(SortNumber);
-  serialize<uint8_t>(CanBeBuiltOn);
-  serialize<int16_t>(IconID);
-  serialize<uint8_t>(HideInEditor);
-  serialize<int16_t>(OldPortraitPict);
-  serialize<uint8_t>(Enabled);
+  serialize<uint8_t>(sort_number);
+  serialize<uint8_t>(can_be_built_on);
+  serialize<int16_t>(button_pict);
+  serialize<uint8_t>(hide_in_scenario_editor);
+  serialize<int16_t>(portrait_pict);
+  serialize<uint8_t>(available);
 
   if (gv >= GV_AoK) // 11.48
   {
-    serialize<uint8_t>(Disabled);
+    serialize<uint8_t>(disabled);
   }
 
   if (gv >= GV_MIK)
   {
-    serializePair<int16_t>(PlacementSideTerrain);
+    serializePair<int16_t>(tile_req);
   }
-  serializePair<int16_t>(PlacementTerrain); // Before AoE, this also contains side terrain.
-  serializePair<float>(ClearanceSize);
-  serialize<uint8_t>(HillMode);
-  serialize<uint8_t>(FogVisibility);
-  serialize<int16_t>(TerrainRestriction);
-  serialize<uint8_t>(FlyMode);
-  serialize<int16_t>(ResourceCapacity);
-  serialize<float>(ResourceDecay);
-  serialize<uint8_t>(BlastDefenseLevel);
-  serialize<uint8_t>(CombatLevel);
-  serialize<uint8_t>(InteractionMode);
-  serialize<uint8_t>(MinimapMode);
-  serialize<uint8_t>(InterfaceKind);
-  serialize<float>(MultipleAttributeMode);
-  serialize<uint8_t>(MinimapColor);
+  serializePair<int16_t>(center_tile_req); // Before AoE, this also contains side terrain.
+  serializePair<float>(construction_radius);
+  serialize<uint8_t>(elevation_flag);
+  serialize<uint8_t>(fog_flag);
+  serialize<int16_t>(terrain);
+  serialize<uint8_t>(movement_type);
+  serialize<int16_t>(attribute_max_amount);
+  serialize<float>(attribute_rot);
+  serialize<uint8_t>(area_effect_object_level);
+  serialize<uint8_t>(combat_level);
+  serialize<uint8_t>(select_level);
+  serialize<uint8_t>(map_draw_level);
+  serialize<uint8_t>(unit_level);
+  serialize<float>(multiple_attribute_mod);
+  serialize<uint8_t>(map_color);
   if (gv >= GV_AoEB) // 7.04
   {
-    serialize<int32_t>(LanguageDLLHelp);
-    serialize<int32_t>(LanguageDLLHotKeyText);
+    serialize<int32_t>(help_string_id);
+    serialize<int32_t>(help_page_id);
 
     if (gv < GV_C30 || gv > GV_LatestDE2)
     {
-      Creatable.TrainLocations.resize(1);
-      serialize<int32_t>(Creatable.TrainLocations.front().HotKeyID);
+      Tribe_Combat.TrainLocations.resize(1);
+      serialize<int32_t>(Tribe_Combat.TrainLocations.front().hotkey_id);
     }
 
-    serialize<uint8_t>(Recyclable);
-    serialize<uint8_t>(EnableAutoGather);
-    serialize<uint8_t>(CreateDoppelgangerOnDeath);
-    serialize<uint8_t>(ResourceGatherGroup);
+    serialize<uint8_t>(recyclable);
+    serialize<uint8_t>(track_as_resource);
+    serialize<uint8_t>(create_doppleganger_on_death);
+    serialize<uint8_t>(resource_group);
 
     if (gv >= GV_AoKE3) // 9.15
     {
-      serialize<uint8_t>(OcclusionMode);
+      serialize<uint8_t>(occlusion_flag);
       if (gv >= GV_AoKA) // 9.53
       {
-        serialize<uint8_t>(ObstructionType);
-        serialize<uint8_t>(ObstructionClass); // 9.56
+        serialize<uint8_t>(obstruction_type);
+        serialize<uint8_t>(obstruction_class); // 9.56
         if (gv >= GV_TC)                      // 11.55
         {
-          serialize<uint8_t>(Trait);
+          serialize<uint8_t>(object_flags);
           serialize<uint8_t>(Civilization);
           serialize<int16_t>(Nothing);
         }
@@ -169,15 +169,15 @@ void Unit::serializeObject(void)
     }
     else if (gv >= GV_T7 && gv <= GV_LatestTap)
     {
-      serialize<uint8_t>(ObstructionType);
-      serialize<uint8_t>(ObstructionClass);
+      serialize<uint8_t>(obstruction_type);
+      serialize<uint8_t>(obstruction_class);
     }
 
-    serialize<uint8_t>(SelectionEffect);
-    serialize<uint8_t>(EditorSelectionColour);
-    serialize<float>(OutlineSize.x);
-    serialize<float>(OutlineSize.y);
-    serialize<float>(OutlineSize.z);
+    serialize<uint8_t>(draw_flag);
+    serialize<uint8_t>(draw_color);
+    serialize<float>(outline_radius.x);
+    serialize<float>(outline_radius.y);
+    serialize<float>(outline_radius.z);
 
     if (gv >= GV_CK && gv <= GV_LatestDE2)
     {
@@ -189,14 +189,14 @@ void Unit::serializeObject(void)
     }
   }
 
-  serializeSub<ResourceStorage>(ResourceStorages, 3);
+  serializeSub<ResourceStorage>(attribute_held, 3);
 
   uint8_t damage_graphic_count;
-  serializeSize<uint8_t>(damage_graphic_count, DamageGraphics.size());
-  serializeSub<unit::DamageGraphic>(DamageGraphics, damage_graphic_count);
+  serializeSize<uint8_t>(damage_graphic_count, damage_sprites.size());
+  serializeSub<unit::RGE_Damage_Sprite_Info>(damage_sprites, damage_graphic_count);
 
-  serialize<int16_t>(SelectionSound);
-  serialize<int16_t>(DyingSound);
+  serialize<int16_t>(selected_sound);
+  serialize<int16_t>(death_sound);
   if (gv >= GV_C4 && gv <= GV_LatestDE2)
   {
     serialize<uint32_t>(WwiseTrainSoundID);
@@ -204,12 +204,12 @@ void Unit::serializeObject(void)
     serialize<uint32_t>(WwiseSelectionSoundID);
     serialize<uint32_t>(WwiseDyingSoundID);
   }
-  serialize<uint8_t>(OldAttackReaction);
-  serialize<uint8_t>(ConvertTerrain);
+  serialize<uint8_t>(attack_reaction);
+  serialize<uint8_t>(convert_terrain_flag);
 
   if (gv > GV_LatestTap && gv < GV_C2 || gv < GV_Tapsa || gv > GV_LatestDE2)
   {
-    serialize(Name, name_len);
+    serialize(name, name_len);
 
     if (gv >= GV_SWGB)
     {
@@ -222,17 +222,17 @@ void Unit::serializeObject(void)
   }
   else
   {
-    serializeDebugString(Name);
+    serializeDebugString(name);
   }
 
   if (gv >= GV_AoE) // 7.12
   {
-    serialize<int16_t>(CopyID);
+    serialize<int16_t>(copy_id);
   }
 
   if (gv >= GV_AoKA) // 9.49
   {
-    serialize<int16_t>(BaseID);
+    serialize<int16_t>(base_id);
   }
 
   if (gv >= GV_T5 && gv <= GV_LatestTap)
@@ -240,48 +240,48 @@ void Unit::serializeObject(void)
     serialize<int16_t>(TelemetryID);
   }
 
-  if (Type == UT_AoeTrees)
+  if (master_type == UT_Tribe_Tree_Old)
   {
     return;
   }
 
-  if (Type >= UT_Flag)
+  if (master_type >= UT_Animated)
   {
-    serialize<float>(Speed);
+    serialize<float>(speed);
   }
   else
   {
     return;
   }
 
-  if (Type >= UT_Dead_Fish)
+  if (master_type >= UT_Moving)
   {
-    serialize<ISerializable>(DeadFish);
+    serialize<ISerializable>(Moving);
   }
 
-  if (Type >= UT_Bird)
+  if (master_type >= UT_Action)
   {
-    serialize<ISerializable>(Bird);
+    serialize<ISerializable>(Action);
   }
 
-  if (Type >= UT_Combatant)
+  if (master_type >= UT_Combat)
   {
-    serialize<ISerializable>(Type50);
+    serialize<ISerializable>(Combat);
   }
 
-  if (Type == UT_Projectile)
+  if (master_type == UT_Missile)
   {
-    serialize<ISerializable>(Projectile);
+    serialize<ISerializable>(Missile);
   }
 
-  if (Type >= UT_Creatable)
+  if (master_type >= UT_Tribe_Combat)
   {
-    serialize<ISerializable>(Creatable);
+    serialize<ISerializable>(Tribe_Combat);
   }
 
-  if (Type == UT_Building)
+  if (master_type == UT_Tribe_Building)
   {
-    serialize<ISerializable>(Building);
+    serialize<ISerializable>(Tribe_Building);
   }
 }
 

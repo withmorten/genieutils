@@ -30,28 +30,28 @@ namespace unit
 {
 
 /// Attributes for Unit of type >= DeadFish.
-class DeadFish : public ISerializable
+class RGE_Master_Moving_Object : public ISerializable
 {
 public:
-  DeadFish();
-  virtual ~DeadFish();
+  RGE_Master_Moving_Object();
+  virtual ~RGE_Master_Moving_Object();
   virtual void setGameVersion(GameVersion gv);
 
-  int16_t WalkingGraphic = -1;
-  int16_t RunningGraphic = -1;
-  float RotationSpeed = 0;
-  uint8_t OldSizeClass = 0;
-  int16_t TrackingUnit = -1;
-  uint8_t TrackingUnitMode = 0;
-  float TrackingUnitDensity = 0;
-  uint8_t OldMoveAlgorithm = 0;
+  int16_t move_sprite = -1;
+  int16_t run_sprite = -1;
+  float turn_speed = 0;
+  uint8_t size_class = 0;
+  int16_t obj_trail_id = -1;
+  uint8_t obj_trail_options = 0;
+  float obj_trail_spacing = 0;
+  uint8_t move_algorithem = 0;
 
   // All can change while playing
-  float TurnRadius = 0;
-  float TurnRadiusSpeed = 3.402823466e+38f;
-  float MaxYawPerSecondMoving = 3.402823466e+38f;
-  float StationaryYawRevolutionTime = 0;
-  float MaxYawPerSecondStationary = 3.402823466e+38f;
+  float mTurnRadius = 0;
+  float mTurnRadiusSpeed = 3.402823466e+38f;
+  float mMaximumYawPerSecondMoving = 3.402823466e+38f;
+  float mStationaryYawRevolutionTime = 0;
+  float mMaximumYawPerSecondStationary = 3.402823466e+38f;
   float MinCollisionSizeMultiplier = 1.0f;
 
 protected:

@@ -27,72 +27,72 @@
 namespace genie
 {
 
-class TileSize : public ISerializable
+class RGE_Tile_Size : public ISerializable
 {
 public:
-  TileSize();
-  virtual ~TileSize();
+  RGE_Tile_Size();
+  virtual ~RGE_Tile_Size();
   virtual void setGameVersion(GameVersion gv);
 
-  int16_t Width;
-  int16_t Height;
-  int16_t DeltaY;
+  int16_t width;
+  int16_t height;
+  int16_t y_delta;
 
 private:
   virtual void serializeObject(void);
 };
 
-class TerrainBlock : public ISerializable
+class RGE_Map : public ISerializable
 {
 public:
-  TerrainBlock();
-  virtual ~TerrainBlock();
+  RGE_Map();
+  virtual ~RGE_Map();
   virtual void setGameVersion(GameVersion gv);
 
   uint32_t VirtualFunctionPtr;
-  uint32_t MapPointer;
-  int32_t MapWidth;
-  int32_t MapHeight;
-  int32_t WorldWidth;
-  int32_t WorldHeight;
+  uint32_t map;
+  int32_t map_width;
+  int32_t map_height;
+  int32_t world_width;
+  int32_t world_height;
   int16_t PaddingTS;
 
-  std::vector<TileSize> TileSizes;
-  std::vector<Terrain> Terrains;
+  std::vector<RGE_Tile_Size> tilesizes;
+  std::vector<RGE_Tile_Set> terrain_types;
 
-  std::vector<int16_t> AoEAlphaUnknown; // These are very similar to borders
-  std::vector<TerrainBorder> TerrainBorders;
+  std::vector<int16_t> overlay_types; // These are very similar to borders
+  std::vector<RGE_Border_Set> border_types;
 
-  uint32_t MapRowOffset;
-  float MapMinX;
-  float MapMinY;
-  float MapMaxX;
-  float MapMaxY;
-  float MapMaxXplus1;
-  float MapMaxYplus1;
+  uint32_t map_row_offset;
+  float map_min_x;
+  float map_min_y;
+  float map_max_x;
+  float map_max_y;
+  float map_max_xplus1;
+  float map_max_yplus1;
 
-  int16_t TerrainsUsed2;
-  int16_t RemovedBlocksUsed;
-  int16_t BordersUsed;
-  int16_t MaxTerrain;
-  int16_t TileWidth;
-  int16_t TileHeight;
-  int16_t TileHalfHeight;
-  int16_t TileHalfWidth;
-  int16_t ElevHeight;
-  int16_t CurRow;
-  int16_t CurCol;
-  int16_t BlockBegRow;
-  int16_t BlockEndRow;
-  int16_t BlockBegCol;
-  int16_t BlockEndCol;
+  int16_t num_terrain;
+  int16_t num_overlays;
+  int16_t num_borders;
+  int16_t max_terrain;
+  int16_t tile_width;
+  int16_t tile_height;
+  int16_t tile_half_height;
+  int16_t tile_half_width;
+  int16_t elev_height;
+  int16_t cur_row;
+  int16_t cur_col;
+  int16_t block_beg_row;
+  int16_t block_end_row;
+  int16_t block_beg_col;
+  int16_t block_end_col;
 
-  uint32_t SearchMapPtr;
-  uint32_t SearchMapRowsPtr;
-  uint8_t AnyFrameChange;
+  uint32_t search_map;
+  uint32_t search_map_rows;
+  uint8_t any_frame_change;
 
-  uint8_t MapVisibleFlag;
-  uint8_t FogFlag;
+  uint8_t map_visible_flag;
+  uint8_t fog_flag;
 
   unsigned short getBytesSize(void);
   std::vector<uint8_t> SomeBytes;

@@ -26,15 +26,15 @@
 namespace genie
 {
 
-class UnitHeader : public ISerializable
+class RGE_Task_List : public ISerializable
 {
 public:
-  UnitHeader();
-  virtual ~UnitHeader();
+  RGE_Task_List();
+  virtual ~RGE_Task_List();
   virtual void setGameVersion(GameVersion gv);
 
   uint8_t Exists = 1;
-  std::vector<Task> TaskList;
+  std::vector<RGE_Task> list;
 
 private:
   virtual void serializeObject(void);

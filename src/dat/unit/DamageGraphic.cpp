@@ -26,26 +26,26 @@ namespace genie
 namespace unit
 {
 
-DamageGraphic::DamageGraphic()
+RGE_Damage_Sprite_Info::RGE_Damage_Sprite_Info()
 {
 }
 
-DamageGraphic::~DamageGraphic()
+RGE_Damage_Sprite_Info::~RGE_Damage_Sprite_Info()
 {
 }
 
 //------------------------------------------------------------------------------
-void DamageGraphic::setGameVersion(GameVersion gv)
+void RGE_Damage_Sprite_Info::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
-void DamageGraphic::serializeObject(void)
+void RGE_Damage_Sprite_Info::serializeObject(void)
 {
-  serialize<int16_t>(GraphicID);
-  serialize<uint8_t>(DamagePercent);
+  serialize<int16_t>(sprite);
+  serialize<uint8_t>(damage_percent);
   serialize<uint8_t>(Padding);
-  serialize<uint8_t>(ApplyMode);
+  serialize<uint8_t>(flag);
 }
 
 }

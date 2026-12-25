@@ -26,40 +26,40 @@ namespace genie
 namespace unit
 {
 
-DeadFish::DeadFish() //: Unit()
+RGE_Master_Moving_Object::RGE_Master_Moving_Object() //: Unit()
 {
 }
 
-DeadFish::~DeadFish()
+RGE_Master_Moving_Object::~RGE_Master_Moving_Object()
 {
 }
 
 //------------------------------------------------------------------------------
-void DeadFish::setGameVersion(GameVersion gv)
+void RGE_Master_Moving_Object::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
-void DeadFish::serializeObject(void)
+void RGE_Master_Moving_Object::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serialize<int16_t>(WalkingGraphic);
-  serialize<int16_t>(RunningGraphic);
-  serialize<float>(RotationSpeed);
-  serialize<uint8_t>(OldSizeClass);
-  serialize<int16_t>(TrackingUnit);
-  serialize<uint8_t>(TrackingUnitMode);
-  serialize<float>(TrackingUnitDensity);
-  serialize<uint8_t>(OldMoveAlgorithm);
+  serialize<int16_t>(move_sprite);
+  serialize<int16_t>(run_sprite);
+  serialize<float>(turn_speed);
+  serialize<uint8_t>(size_class);
+  serialize<int16_t>(obj_trail_id);
+  serialize<uint8_t>(obj_trail_options);
+  serialize<float>(obj_trail_spacing);
+  serialize<uint8_t>(move_algorithem);
 
   if (gv >= GV_AoKB) // 10.28
   {
-    serialize<float>(TurnRadius);
-    serialize<float>(TurnRadiusSpeed);
-    serialize<float>(MaxYawPerSecondMoving);
-    serialize<float>(StationaryYawRevolutionTime);
-    serialize<float>(MaxYawPerSecondStationary);
+    serialize<float>(mTurnRadius);
+    serialize<float>(mTurnRadiusSpeed);
+    serialize<float>(mMaximumYawPerSecondMoving);
+    serialize<float>(mStationaryYawRevolutionTime);
+    serialize<float>(mMaximumYawPerSecondStationary);
 
     if (gv <= GV_LatestDE2 && gv >= GV_C14)
     {

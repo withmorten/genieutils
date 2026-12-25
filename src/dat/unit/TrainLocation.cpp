@@ -12,10 +12,10 @@ void TrainLocation::serializeObject(void)
 
   serialize<int16_t>(QueueTime);
   serialize<int16_t>(LocationID);
-  serialize<uint8_t>(ButtonID);
+  serialize<uint8_t>(button_location);
   if (gv >= GV_C30 && gv <= GV_LatestDE2)
   {
-    serialize<int32_t>(HotKeyID);
+    serialize<int32_t>(hotkey_id);
   }
 }
 

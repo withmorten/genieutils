@@ -28,18 +28,18 @@ namespace genie
 /// Stores the effect type and its parameters
 /// See http://www.digitization.org/wiki/index.php/Genie_technologies#Effects
 /// for more details
-class EffectCommand : public ISerializable
+class RGE_Effect_Command : public ISerializable
 {
 public:
-  EffectCommand();
-  virtual ~EffectCommand();
+  RGE_Effect_Command();
+  virtual ~RGE_Effect_Command();
   virtual void setGameVersion(GameVersion gv);
 
-  uint8_t Type = -1;
-  int16_t A = -1;
-  int16_t B = -1;
-  int16_t C = -1;
-  float D = 0;
+  uint8_t command = -1;
+  int16_t change_num1 = -1;
+  int16_t change_num2 = -1;
+  int16_t change_num3 = -1;
+  float change_amount = 0;
 
 private:
   virtual void serializeObject(void);

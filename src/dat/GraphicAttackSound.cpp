@@ -24,40 +24,40 @@
 namespace genie
 {
 
-GraphicAngleSound::GraphicAngleSound()
+RGE_Sound_List::RGE_Sound_List()
 {
 }
 
-GraphicAngleSound::~GraphicAngleSound()
+RGE_Sound_List::~RGE_Sound_List()
 {
 }
 
 //------------------------------------------------------------------------------
-void GraphicAngleSound::setGameVersion(GameVersion gv)
+void RGE_Sound_List::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
-void GraphicAngleSound::serializeObject(void)
+void RGE_Sound_List::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serialize<int16_t>(FrameNum);
-  serialize<int16_t>(SoundID);
+  serialize<int16_t>(frame);
+  serialize<int16_t>(sound);
   if (gv >= GV_C4 && gv <= GV_LatestDE2)
   {
     serialize<uint32_t>(WwiseSoundID);
   }
 
-  serialize<int16_t>(FrameNum2);
-  serialize<int16_t>(SoundID2);
+  serialize<int16_t>(frame2);
+  serialize<int16_t>(sound2);
   if (gv >= GV_C4 && gv <= GV_LatestDE2)
   {
     serialize<uint32_t>(WwiseSoundID2);
   }
 
-  serialize<int16_t>(FrameNum3);
-  serialize<int16_t>(SoundID3);
+  serialize<int16_t>(frame3);
+  serialize<int16_t>(sound3);
   if (gv >= GV_C4 && gv <= GV_LatestDE2)
   {
     serialize<uint32_t>(WwiseSoundID3);

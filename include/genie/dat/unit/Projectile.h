@@ -29,30 +29,30 @@ namespace genie
 namespace unit
 {
 
-class Projectile : public ISerializable
+class RGE_Master_Missile_Object : public ISerializable
 {
 public:
-  Projectile();
-  virtual ~Projectile();
+  RGE_Master_Missile_Object();
+  virtual ~RGE_Master_Missile_Object();
   virtual void setGameVersion(GameVersion gv);
 
-  uint8_t ProjectileType = 0;
-  uint8_t SmartMode = 0;
-  uint8_t HitMode = 0;
+  uint8_t missile_type = 0;
+  uint8_t targetting_type = 0;
+  uint8_t missile_hit_info = 0;
 
   /// Affects the graphics so that they pass through the target instead of stopping
   /// 1 allows the projectile to pass through, a value of 0 stops the projectile.
   /// Only affects graphic not pass through damage.
-  uint8_t VanishMode = 0;
+  uint8_t missile_die_info = 0;
 
-  uint8_t AreaEffectSpecials = 0;
+  uint8_t area_effect_specials = 0;
 
   /// Determines the arc a projectile follows.
   /// Enter a non-negative value.
   /// The higher the value, the higher the arc will be that the projectile travels.
   /// The graphics do not change, so a scorpion bolt will still always point forwards,
   /// even if it has a very high arc.
-  float ProjectileArc = 0;
+  float ballistics_ratio = 0;
 
 protected:
   virtual void serializeObject(void);

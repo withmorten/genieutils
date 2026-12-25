@@ -30,28 +30,28 @@ namespace genie
 namespace unit
 {
 
-class Bird : public ISerializable
+class RGE_Master_Action_Object : public ISerializable
 {
 public:
-  Bird();
-  virtual ~Bird();
+  RGE_Master_Action_Object();
+  virtual ~RGE_Master_Action_Object();
   virtual void setGameVersion(GameVersion gv);
   unsigned short getDropSiteCount(void);
 
-  int16_t DefaultTaskID = -1;
-  float SearchRadius = 0;
-  float WorkRate = 0;
-  std::vector<int16_t> DropSites;
+  int16_t default_task = -1;
+  float search_radius = 0;
+  float work_rate = 0;
+  std::vector<int16_t> drop_site;
 
   /// If activated unit switches villager types
-  uint8_t TaskSwapGroup = 0;
-  int16_t AttackSound = -1;
-  int16_t MoveSound = -1;
+  uint8_t task_by_group = 0;
+  int16_t command_sound = -1;
+  int16_t move_sound = -1;
   uint32_t WwiseAttackSoundID = 0;
   uint32_t WwiseMoveSoundID = 0;
   /// Some animals have this.
-  uint8_t RunPattern = 0;
-  std::vector<Task> TaskList; //only in aoe/ror
+  uint8_t run_pattern = 0;
+  std::vector<RGE_Task> tasks; //only in aoe/ror
 
 protected:
   virtual void serializeObject(void);

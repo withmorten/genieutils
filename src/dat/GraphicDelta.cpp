@@ -23,28 +23,28 @@
 namespace genie
 {
 
-GraphicDelta::GraphicDelta()
+RGE_Picture_List::RGE_Picture_List()
 {
 }
 
-GraphicDelta::~GraphicDelta()
+RGE_Picture_List::~RGE_Picture_List()
 {
 }
 
 //------------------------------------------------------------------------------
-void GraphicDelta::setGameVersion(GameVersion gv)
+void RGE_Picture_List::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
-void GraphicDelta::serializeObject(void)
+void RGE_Picture_List::serializeObject(void)
 {
-  serialize<int16_t>(GraphicID);
+  serialize<int16_t>(picture_num);
   serialize<int16_t>(Padding1);
-  serialize<int32_t>(SpritePtr);
-  serialize<int16_t>(OffsetX);
-  serialize<int16_t>(OffsetY);
-  serialize<int16_t>(DisplayAngle);
+  serialize<int32_t>(sprite);
+  serialize<int16_t>(offset_x);
+  serialize<int16_t>(offset_y);
+  serialize<int16_t>(facet);
   serialize<int16_t>(Padding2);
 }
 

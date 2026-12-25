@@ -26,24 +26,24 @@ namespace genie
 namespace unit
 {
 
-AttackOrArmor::AttackOrArmor()
+RGE_Armor_Weapon_Info::RGE_Armor_Weapon_Info()
 {
 }
 
-AttackOrArmor::~AttackOrArmor()
+RGE_Armor_Weapon_Info::~RGE_Armor_Weapon_Info()
 {
 }
 
 //------------------------------------------------------------------------------
-void AttackOrArmor::setGameVersion(GameVersion gv)
+void RGE_Armor_Weapon_Info::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 }
 
-void AttackOrArmor::serializeObject(void)
+void RGE_Armor_Weapon_Info::serializeObject(void)
 {
-  serialize<int16_t>(Class);
-  serialize<int16_t>(Amount);
+  serialize<int16_t>(type);
+  serialize<int16_t>(value);
 }
 
 }

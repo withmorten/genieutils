@@ -24,26 +24,26 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-Tech::Tech() : ResourceCosts(3)
+Tech_Tree::Tech_Tree() : attribute_cost(3)
 {
 }
 
 //------------------------------------------------------------------------------
-Tech::~Tech()
+Tech_Tree::~Tech_Tree()
 {
 }
 
-void Tech::setGameVersion(GameVersion gv)
+void Tech_Tree::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
   updateGameVersion(ResearchLocations);
 
-  RequiredTechs.resize(getRequiredTechsSize(), -1);
+  pre_reqs.resize(getRequiredTechsSize(), -1);
 }
 
 //------------------------------------------------------------------------------
-unsigned short Tech::getRequiredTechsSize()
+unsigned short Tech_Tree::getRequiredTechsSize()
 {
   if (getGameVersion() >= GV_AoKA)
   {
@@ -56,19 +56,19 @@ unsigned short Tech::getRequiredTechsSize()
 }
 
 //------------------------------------------------------------------------------
-void Tech::serializeObject(void)
+void Tech_Tree::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serialize<int16_t>(RequiredTechs, getRequiredTechsSize());
+  serialize<int16_t>(pre_reqs, getRequiredTechsSize());
 
-  serializeSub<ResearchResourceCost>(ResourceCosts, 3);
-  serialize<int16_t>(RequiredTechCount);
+  serializeSub<ResearchResourceCost>(attribute_cost, 3);
+  serialize<int16_t>(pre_reqs_required);
 
   if (gv >= GV_AoKB)
   {
-    serialize<int16_t>(Civ);          // 10.22
-    serialize<int16_t>(FullTechMode); // 10.77
+    serialize<int16_t>(pre_req_civ);          // 10.22
+    serialize<int16_t>(pre_req_civ_ignore_full_tech_flag); // 10.77
   }
 
   if (gv < GV_C31 || gv > GV_LatestDE2)
@@ -81,15 +81,15 @@ void Tech::serializeObject(void)
   {
     if (gv <= GV_LatestDE2 && gv >= GV_C18)
     {
-      serialize<int32_t>(LanguageDLLName);
-      serialize<int32_t>(LanguageDLLDescription);
+      serialize<int32_t>(string_id);
+      serialize<int32_t>(string_id2);
     }
     else
     {
       serialize<int16_t>(LanguageDLLNameU16);
       serialize<int16_t>(LanguageDLLDescriptionU16);
-      LanguageDLLName = LanguageDLLNameU16;
-      LanguageDLLDescription = LanguageDLLDescriptionU16;
+      string_id = LanguageDLLNameU16;
+      string_id2 = LanguageDLLDescriptionU16;
     }
   }
 
@@ -98,31 +98,31 @@ void Tech::serializeObject(void)
     serialize<int16_t>(ResearchLocations.front().QueueTime);
   }
 
-  serialize<int16_t>(EffectID);
-  serialize<int16_t>(Type);
-  serialize<int16_t>(IconID);
+  serialize<int16_t>(effect);
+  serialize<int16_t>(track);
+  serialize<int16_t>(icon);
 
   if (gv < GV_C31 || gv > GV_LatestDE2)
   {
-    serialize<uint8_t>(ResearchLocations.front().ButtonID);
+    serialize<uint8_t>(ResearchLocations.front().button_location);
   }
 
   if (gv >= GV_AoEB)
   {
-    serialize<int32_t>(LanguageDLLHelp);
-    serialize<int32_t>(LanguageDLLTechTree);
+    serialize<int32_t>(help_string_id);
+    serialize<int32_t>(help_page_id);
 
     if (gv < GV_C31 || gv > GV_LatestDE2)
     {
-      serialize<int32_t>(ResearchLocations.front().HotKeyID);
+      serialize<int32_t>(ResearchLocations.front().hotkey_id);
     }
   }
 
   if (gv > GV_LatestTap && gv < GV_C2 || gv < GV_Tapsa || gv > GV_LatestDE2)
   {
     int16_t name_len;
-    serializeSize<int16_t>(name_len, Name);
-    serialize(Name, name_len);
+    serializeSize<int16_t>(name_len, name);
+    serialize(name, name_len);
 
     if (gv >= GV_SWGB)
     {
@@ -132,7 +132,7 @@ void Tech::serializeObject(void)
   }
   else
   {
-    serializeDebugString(Name);
+    serializeDebugString(name);
   }
 
   if (gv <= GV_LatestDE2 && gv >= GV_C15)

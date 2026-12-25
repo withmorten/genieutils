@@ -24,33 +24,33 @@ namespace genie
 {
 
 //------------------------------------------------------------------------------
-UnitHeader::UnitHeader()
+RGE_Task_List::RGE_Task_List()
 {
 }
 
 //------------------------------------------------------------------------------
-UnitHeader::~UnitHeader()
+RGE_Task_List::~RGE_Task_List()
 {
 }
 
 //------------------------------------------------------------------------------
-void UnitHeader::setGameVersion(GameVersion gv)
+void RGE_Task_List::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
-  updateGameVersion(TaskList);
+  updateGameVersion(list);
 }
 
 //------------------------------------------------------------------------------
-void UnitHeader::serializeObject(void)
+void RGE_Task_List::serializeObject(void)
 {
   serialize<uint8_t>(Exists);
 
   if (Exists)
   {
     int16_t task_count;
-    serializeSize<int16_t>(task_count, TaskList.size());
-    serializeSub<Task>(TaskList, task_count);
+    serializeSize<int16_t>(task_count, list.size());
+    serializeSub<RGE_Task>(list, task_count);
   }
 }
 

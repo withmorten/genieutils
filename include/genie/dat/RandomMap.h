@@ -25,112 +25,112 @@ namespace genie
 {
 
 // Not read by game
-class MapElevation : public ISerializable
+class RGE_Elevation_Data_Entry : public ISerializable
 {
 public:
-  MapElevation();
-  virtual ~MapElevation();
+  RGE_Elevation_Data_Entry();
+  virtual ~RGE_Elevation_Data_Entry();
   virtual void setGameVersion(GameVersion gv);
 
-  int32_t Proportion = 0;
-  int32_t Terrain = -1;
-  int32_t ClumpCount = 0;
-  int32_t BaseTerrain = -1;
-  int32_t BaseElevation = 0;
-  int32_t TileSpacing = 0;
+  int32_t elevation_percent = 0;
+  int32_t elevation = -1;
+  int32_t clumps = 0;
+  int32_t spacing = -1;
+  int32_t base_terrain_type = 0;
+  int32_t base_elevation_type = 0;
 
 private:
   virtual void serializeObject(void);
 };
 
-class MapUnit : public ISerializable
+class RGE_Object_Data_Entry : public ISerializable
 {
 public:
-  MapUnit();
-  virtual ~MapUnit();
+  RGE_Object_Data_Entry();
+  virtual ~RGE_Object_Data_Entry();
   virtual void setGameVersion(GameVersion gv);
 
-  int32_t Unit = -1;
-  int32_t HostTerrain = -1;
-  uint8_t GroupPlacing = 0;
-  uint8_t ScaleFlag = 0;
+  int32_t obj_id = -1;
+  int32_t terrain = -1;
+  uint8_t group_flag = 0;
+  uint8_t scale_flag = 0;
   int16_t Padding1 = 0;
-  int32_t ObjectsPerGroup = 1;
-  int32_t Fluctuation = 0;
-  int32_t GroupsPerPlayer = 1;
-  int32_t GroupArea = 1;
-  int32_t PlayerID = 0;
-  int32_t SetPlaceForAllPlayers = 1;
-  int32_t MinDistanceToPlayers = 2;
-  int32_t MaxDistanceToPlayers = 6;
+  int32_t object_number_per_group = 1;
+  int32_t object_number_varience = 0;
+  int32_t number_of_groups = 1;
+  int32_t group_area = 1;
+  int32_t player_id = 0;
+  int32_t land_id = 1;
+  int32_t land_inner_radius = 2;
+  int32_t land_outer_radius = 6;
 
 private:
   virtual void serializeObject(void);
 };
 
-class MapTerrain : public ISerializable
+class RGE_Terrain_Data_Entry : public ISerializable
 {
 public:
-  MapTerrain();
-  virtual ~MapTerrain();
+  RGE_Terrain_Data_Entry();
+  virtual ~RGE_Terrain_Data_Entry();
   virtual void setGameVersion(GameVersion gv);
 
-  int32_t Proportion = 0;
-  int32_t Terrain = -1;
-  int32_t ClumpCount = 0;
-  int32_t EdgeSpacing = 0;
-  int32_t PlacementTerrain = -1;
-  int32_t Clumpiness = 0;
+  int32_t terrain_percent = 0;
+  int32_t terrain_type = -1;
+  int32_t clumps = 0;
+  int32_t spacing = 0;
+  int32_t base_terrain_type = -1;
+  int32_t clumpiness_factor = 0;
 
 private:
   virtual void serializeObject(void);
 };
 
-class MapLand : public ISerializable
+class RGE_Land_Data_Entry : public ISerializable
 {
 public:
-  MapLand();
-  virtual ~MapLand();
+  RGE_Land_Data_Entry();
+  virtual ~RGE_Land_Data_Entry();
   virtual void setGameVersion(GameVersion gv);
 
-  int32_t LandID = 1;
-  uint32_t Terrain = 0;
-  int32_t LandSpacing = 2;
-  int32_t BaseSize = 7;
-  uint8_t Zone = 0;
-  uint8_t PlacementType = 1;
+  int32_t land_id = 1;
+  uint32_t terrain_type = 0;
+  int32_t land_avoidance_tiles = 2;
+  int32_t base_square_radius = 7;
+  uint8_t zone = 0;
+  uint8_t placement_type = 1;
   int16_t Padding1 = 0;
-  int32_t BaseX = 0;
-  int32_t BaseY = 0;
-  uint8_t LandProportion = 100;
-  uint8_t ByPlayerFlag = 1;
+  int32_t x = 0;
+  int32_t y = 0;
+  uint8_t amount_of_land_used_percent = 100;
+  uint8_t by_player_flag = 1;
   int16_t Padding2 = 0;
-  int32_t StartAreaRadius = 10;
-  int32_t TerrainEdgeFade = 25;
-  int32_t Clumpiness = 8;
+  int32_t radius = 10;
+  int32_t fade = 25;
+  int32_t clumpiness_factor = 8;
 
 private:
   virtual void serializeObject(void);
 };
 
-class MapInfo : public ISerializable
+class RGE_Map_Data_Entry : public ISerializable
 {
 public:
-  MapInfo();
-  virtual ~MapInfo();
+  RGE_Map_Data_Entry();
+  virtual ~RGE_Map_Data_Entry();
   virtual void setGameVersion(GameVersion gv);
 
-  int32_t MapID = -1;
+  int32_t map_id = -1;
 
-  int32_t BorderSouthWest = 0;
-  int32_t BorderNorthWest = 0;
-  int32_t BorderNorthEast = 0;
-  int32_t BorderSouthEast = 0;
-  int32_t BorderUsage = 0;
-  int32_t WaterShape = 10;
-  int32_t BaseTerrain = -1;
-  int32_t LandCoverage = 80;
-  int32_t UnusedID = 0;
+  int32_t map_edge_buffer1 = 0;
+  int32_t map_edge_buffer2 = 0;
+  int32_t map_edge_buffer3 = 0;
+  int32_t map_edge_buffer4 = 0;
+  int32_t map_edge_fade = 0;
+  int32_t land_placement_edge = 10;
+  int32_t base_terrain = -1;
+  int32_t grown_land_percent = 80;
+  int32_t id = 0;
 
   // These pointers are overwritten
   int32_t MapLandsPtr = 0;
@@ -138,10 +138,10 @@ public:
   int32_t MapUnitsPtr = 0;
   int32_t MapElevationsPtr = 0;
 
-  std::vector<MapLand> MapLands;
-  std::vector<MapTerrain> MapTerrains;
-  std::vector<MapUnit> MapUnits;
-  std::vector<MapElevation> MapElevations;
+  std::vector<RGE_Land_Data_Entry> land;
+  std::vector<RGE_Terrain_Data_Entry> terrain;
+  std::vector<RGE_Object_Data_Entry> objects;
+  std::vector<RGE_Elevation_Data_Entry> elevation;
 
 private:
   bool io_all_ = false;
@@ -149,17 +149,17 @@ private:
   virtual void serializeObject(void);
 };
 
-class RandomMaps : public ISerializable
+class RGE_Map_Data : public ISerializable
 {
 public:
-  RandomMaps();
-  virtual ~RandomMaps();
+  RGE_Map_Data();
+  virtual ~RGE_Map_Data();
   virtual void setGameVersion(GameVersion gv);
 
   // Overwritten
   int32_t RandomMapsPtr = 0;
 
-  std::vector<MapInfo> Maps;
+  std::vector<RGE_Map_Data_Entry> maps;
 
 private:
   std::vector<std::vector<int32_t>> OldMaps;

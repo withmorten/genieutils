@@ -25,19 +25,19 @@
 namespace genie
 {
 
-class TerrainPassGraphic : public ISerializable
+class RGE_Extra_Terrain_Table : public ISerializable
 {
 public:
-  TerrainPassGraphic();
-  virtual ~TerrainPassGraphic();
+  RGE_Extra_Terrain_Table();
+  virtual ~RGE_Extra_Terrain_Table();
   virtual void setGameVersion(GameVersion gv);
 
-  int32_t ExitTileSpriteID = -1;
-  int32_t EnterTileSpriteID = -1;
-  int32_t WalkTileSpriteID = -1;
+  int32_t exit_tile_sprite_id = -1;
+  int32_t enter_tile_sprite_id = -1;
+  int32_t walk_tile_sprite_id = -1;
   union
   {
-    int32_t WalkSpriteRate = 0;
+    int32_t walk_sprite_rate = 0;
     float WalkSpriteRateF;
   };
 

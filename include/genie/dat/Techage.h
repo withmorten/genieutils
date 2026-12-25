@@ -26,20 +26,20 @@
 namespace genie
 {
 
-class Effect : public ISerializable
+class RGE_Effect : public ISerializable
 {
 
 public:
-  Effect();
-  virtual ~Effect();
+  RGE_Effect();
+  virtual ~RGE_Effect();
   virtual void setGameVersion(GameVersion gv);
 
   static unsigned short getNameSize(void);
 
   /// Internal name, changing doesn't affect anything.
-  std::string Name = "";
+  std::string name = "";
 
-  std::vector<EffectCommand> EffectCommands;
+  std::vector<RGE_Effect_Command> effect_list;
 
 private:
   virtual void serializeObject(void);

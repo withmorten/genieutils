@@ -28,18 +28,18 @@
 namespace genie
 {
 
-class Sound : public ISerializable
+class RGE_Sound : public ISerializable
 {
 public:
-  Sound();
-  virtual ~Sound();
+  RGE_Sound();
+  virtual ~RGE_Sound();
   virtual void setGameVersion(GameVersion gv);
 
-  int16_t ID = -1;
-  int16_t PlayDelay = 0;
-  int32_t CacheTime = 300000; // 5 minutes
+  int16_t id = -1;
+  int16_t play_at_update_count = 0;
+  int32_t cache_time = 300000; // 5 minutes
   int16_t TotalProbability = 100;
-  std::vector<SoundItem> Items;
+  std::vector<RGE_Sound_Info> sounds;
 
 private:
   virtual void serializeObject(void);

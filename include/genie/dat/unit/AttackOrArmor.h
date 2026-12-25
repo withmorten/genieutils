@@ -29,15 +29,15 @@ namespace unit
 {
 
 /// Stores information about the class and amount of an armor or attack
-class AttackOrArmor : public ISerializable
+class RGE_Armor_Weapon_Info : public ISerializable
 {
 public:
-  AttackOrArmor();
-  virtual ~AttackOrArmor();
+  RGE_Armor_Weapon_Info();
+  virtual ~RGE_Armor_Weapon_Info();
   virtual void setGameVersion(GameVersion gv);
 
-  int16_t Class = -1;
-  int16_t Amount = 0;
+  int16_t type = -1;
+  int16_t value = 0;
 
 private:
   virtual void serializeObject(void);

@@ -26,11 +26,11 @@
 namespace genie
 {
 
-class Terrain : public SharedTerrain
+class RGE_Tile_Set : public SharedTerrain
 {
 public:
-  Terrain();
-  virtual ~Terrain();
+  RGE_Tile_Set();
+  virtual ~RGE_Tile_Set();
   virtual void setGameVersion(GameVersion gv);
   static unsigned short getTerrainCount(GameVersion gv);
   static void setTerrainCount(unsigned short cnt);
@@ -47,39 +47,39 @@ public:
 
   union
   {
-    int32_t BlendPriority = 0;
+    int32_t draw_level = 0;
     int16_t BlendPriorityS16;
   };
   union
   {
-    int32_t BlendType = 0;
+    int32_t draw_class = 0;
     int16_t BlendTypeS16;
   };
 
   std::string OverlayMaskName = "";
 
-  std::pair<uint8_t, uint8_t> CliffColors = {0, 0};
-  uint8_t PassableTerrain = -1;
-  uint8_t ImpassableTerrain = -1;
+  std::pair<uint8_t, uint8_t> map_cliff_color = {0, 0};
+  uint8_t passable_terrain = -1;
+  uint8_t impassable_terrain = -1;
 
-  std::vector<FrameData> ElevationGraphics;
+  std::vector<RGE_TOB_Picts> tiles;
 
-  int16_t TerrainToDraw = 0;
-  std::pair<int16_t, int16_t> TerrainDimensions = {0, 0}; // rows + cols
+  int16_t terrain_to_draw = 0;
+  std::pair<int16_t, int16_t> rows_cols = {0, 0}; // rows + cols
 
   /// These refer to terrain borders, which are actually used only in AoE and RoR.
-  std::vector<int16_t> Borders;
+  std::vector<int16_t> borders;
 
   static const unsigned short TERRAIN_UNITS_SIZE = 30;
-  std::vector<int16_t> TerrainUnitID;
-  std::vector<int16_t> TerrainUnitDensity;
+  std::vector<int16_t> obj_types;
+  std::vector<int16_t> obj_density;
   std::vector<int16_t> TerrainUnitMaskedDensity;
 
   /// If two terrain units are to be placed on same spot, this selects which one will prevail others.
   /// 1 = prevails, others don't.
-  std::vector<uint8_t> TerrainUnitCentering;
+  std::vector<uint8_t> obj_placement_flag;
 
-  int16_t NumberOfTerrainUnitsUsed = 0;
+  int16_t num_obj_type = 0;
 
 private:
   static unsigned short terrain_count_;

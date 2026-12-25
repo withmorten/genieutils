@@ -25,42 +25,42 @@
 namespace genie
 {
 
-class Task : public ISerializable
+class RGE_Task : public ISerializable
 {
 public:
-  Task();
-  virtual ~Task();
+  RGE_Task();
+  virtual ~RGE_Task();
   virtual void setGameVersion(GameVersion gv);
 
-  int16_t TaskType = 1;
-  int16_t ID = -1;
-  uint8_t IsDefault = false;
-  int16_t ActionType = 0;
-  int16_t ClassID = -1;
-  int16_t UnitID = -1;
-  int16_t TerrainID = -1;
-  int16_t ResourceIn = -1;
-  int16_t ResourceMultiplier = -1;
-  int16_t ResourceOut = -1;
-  int16_t UnusedResource = -1;
-  float WorkValue1 = 0;
-  float WorkValue2 = 0;
-  float WorkRange = 0;
-  uint8_t AutoSearchTargets = 0;
-  float SearchWaitTime = 0;
-  uint8_t EnableTargeting = 0;
-  uint8_t CombatLevelFlag = false;
-  int16_t GatherType = 0;
-  int16_t WorkFlag2 = 0;
-  uint8_t TargetDiplomacy = 0;
-  uint8_t CarryCheck = false;
-  uint8_t PickForConstruction = false;
-  int16_t MovingGraphicID = -1;
-  int16_t ProceedingGraphicID = -1;
-  int16_t WorkingGraphicID = -1;
-  int16_t CarryingGraphicID = -1;
-  int16_t ResourceGatheringSoundID = -1;
-  int16_t ResourceDepositSoundID = -1;
+  int16_t task_type = 1;
+  int16_t id = -1;
+  uint8_t is_default = false;
+  int16_t action_type = 0;
+  int16_t object_group = -1;
+  int16_t object_id = -1;
+  int16_t terrain_id = -1;
+  int16_t attribute_type = -1;
+  int16_t attribute_type2 = -1;
+  int16_t attribute_type3 = -1;
+  int16_t attribute_type4 = -1;
+  float work_val1 = 0;
+  float work_val2 = 0;
+  float work_range = 0;
+  uint8_t search_flag = 0;
+  float search_wait_time = 0;
+  uint8_t combat_level = 0;
+  uint8_t combat_level_flag = false;
+  int16_t work_flag = 0;
+  int16_t work_flag2 = 0;
+  uint8_t owner_type = 0;
+  uint8_t holding_attr = false;
+  uint8_t state_building = false;
+  int16_t move_sprite = -1;
+  int16_t work_sprite = -1;
+  int16_t work_sprite2 = -1;
+  int16_t carry_sprite = -1;
+  int16_t work_sound = -1;
+  int16_t work_sound2 = -1;
   uint32_t WwiseResourceGatheringSoundID = 0;
   uint32_t WwiseResourceDepositSoundID = 0;
   int16_t Enabled = -1;

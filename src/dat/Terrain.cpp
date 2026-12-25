@@ -23,41 +23,41 @@
 namespace genie
 {
 
-unsigned short Terrain::terrain_count_ = 0;
+unsigned short RGE_Tile_Set::terrain_count_ = 0;
 ;
 //------------------------------------------------------------------------------
-Terrain::Terrain() :
-  ElevationGraphics(TILE_TYPE_COUNT),
-  TerrainUnitID(TERRAIN_UNITS_SIZE),
-  TerrainUnitDensity(TERRAIN_UNITS_SIZE),
+RGE_Tile_Set::RGE_Tile_Set() :
+  tiles(TILE_TYPE_COUNT),
+  obj_types(TERRAIN_UNITS_SIZE),
+  obj_density(TERRAIN_UNITS_SIZE),
   TerrainUnitMaskedDensity(TERRAIN_UNITS_SIZE),
-  TerrainUnitCentering(TERRAIN_UNITS_SIZE)
+  obj_placement_flag(TERRAIN_UNITS_SIZE)
 {
 }
 
 //------------------------------------------------------------------------------
-Terrain::~Terrain()
+RGE_Tile_Set::~RGE_Tile_Set()
 {
 }
 
-void Terrain::setGameVersion(GameVersion gv)
+void RGE_Tile_Set::setGameVersion(GameVersion gv)
 {
   ISerializable::setGameVersion(gv);
 
   if (gv != GV_CCV && gv != GV_CCV2 && gv != GV_TCV)
   {
-    Borders.resize(getTerrainCount(gv), 0);
+    borders.resize(getTerrainCount(gv), 0);
   }
 }
 
 //------------------------------------------------------------------------------
-void Terrain::setTerrainCount(unsigned short cnt)
+void RGE_Tile_Set::setTerrainCount(unsigned short cnt)
 {
   terrain_count_ = cnt;
 }
 
 //------------------------------------------------------------------------------
-unsigned short Terrain::getTerrainCount(GameVersion gv)
+unsigned short RGE_Tile_Set::getTerrainCount(GameVersion gv)
 {
   if (terrain_count_)
   {
@@ -102,7 +102,7 @@ unsigned short Terrain::getTerrainCount(GameVersion gv)
 }
 
 //------------------------------------------------------------------------------
-unsigned short Terrain::getNameSize()
+unsigned short RGE_Tile_Set::getNameSize()
 {
   if (getGameVersion() >= GV_SWGB)
   {
@@ -115,17 +115,17 @@ unsigned short Terrain::getNameSize()
 }
 
 //------------------------------------------------------------------------------
-void Terrain::serializeObject(void)
+void RGE_Tile_Set::serializeObject(void)
 {
   GameVersion gv = getGameVersion();
 
-  serialize<uint8_t>(Enabled);
-  serialize<uint8_t>(Random);
+  serialize<uint8_t>(loaded);
+  serialize<uint8_t>(random);
 
   if (gv > GV_LatestTap && gv < GV_C2 || gv < GV_Tapsa || gv > GV_LatestDE2)
   {
-    serialize(Name, getNameSize());
-    serialize(Name2, getNameSize());
+    serialize(name, getNameSize());
+    serialize(pict_name, getNameSize());
   }
   else
   {
@@ -140,19 +140,19 @@ void Terrain::serializeObject(void)
       serialize<int16_t>(BlendPriorityS16);
       serialize<int16_t>(BlendTypeS16);
 
-      BlendPriority = BlendPriorityS16;
-      BlendType = BlendTypeS16;
+      draw_level = BlendPriorityS16;
+      draw_class = BlendTypeS16;
     }
-    serializeDebugString(Name);
-    serializeDebugString(Name2);
+    serializeDebugString(name);
+    serializeDebugString(pict_name);
   }
 
   if (gv >= GV_AoEB)
   {
-    serialize<int32_t>(SLP);
+    serialize<int32_t>(resource_id);
   }
-  serialize<int32_t>(ShapePtr);
-  serialize<int32_t>(SoundID);
+  serialize<int32_t>(shape);
+  serialize<int32_t>(sound);
   if (gv <= GV_LatestDE2)
   {
     if (gv >= GV_C6)
@@ -167,8 +167,8 @@ void Terrain::serializeObject(void)
 
   if (gv >= GV_AoKB)
   {
-    serialize<int32_t>(BlendPriority);
-    serialize<int32_t>(BlendType);
+    serialize<int32_t>(draw_level);
+    serialize<int32_t>(draw_class);
 
     if (gv >= GV_C3 && gv <= GV_LatestDE2)
     {
@@ -176,25 +176,25 @@ void Terrain::serializeObject(void)
     }
   }
 
-  serialize<uint8_t>(Colors, 3);
-  serializePair<uint8_t>(CliffColors);
-  serialize<uint8_t>(PassableTerrain);
-  serialize<uint8_t>(ImpassableTerrain);
+  serialize<uint8_t>(map_color, 3);
+  serializePair<uint8_t>(map_cliff_color);
+  serialize<uint8_t>(passable_terrain);
+  serialize<uint8_t>(impassable_terrain);
 
-  serialize<uint8_t>(IsAnimated);
-  serialize<int16_t>(AnimationFrames);
-  serialize<int16_t>(PauseFames);
-  serialize<float>(Interval);
-  serialize<float>(PauseBetweenLoops);
-  serialize<int16_t>(Frame);
-  serialize<int16_t>(DrawFrame);
-  serialize<float>(AnimateLast);
-  serialize<uint8_t>(FrameChanged);
-  serialize<uint8_t>(Drawn);
+  serialize<uint8_t>(is_animated);
+  serialize<int16_t>(animation_frames);
+  serialize<int16_t>(pause_frames);
+  serialize<float>(interval);
+  serialize<float>(pause_between_loops);
+  serialize<int16_t>(frame);
+  serialize<int16_t>(draw_frame);
+  serialize<float>(animate_last);
+  serialize<uint8_t>(frame_changed);
+  serialize<uint8_t>(drawn);
 
-  serializeSub<FrameData>(ElevationGraphics, TILE_TYPE_COUNT);
-  serialize<int16_t>(TerrainToDraw);
-  serializePair<int16_t>(TerrainDimensions);
+  serializeSub<RGE_TOB_Picts>(tiles, TILE_TYPE_COUNT);
+  serialize<int16_t>(terrain_to_draw);
+  serializePair<int16_t>(rows_cols);
   if (gv >= GV_C8 && gv <= GV_LatestDE2)
   {
     serialize<int16_t>(TerrainUnitMaskedDensity, TERRAIN_UNITS_SIZE);
@@ -206,20 +206,20 @@ void Terrain::serializeObject(void)
       switch (gv)
       {
         case GV_CCV:
-        case GV_CCV2: serialize<int16_t>(Borders, 55); break;
-        case GV_TCV:  serialize<int16_t>(Borders, 42); break;
-        default:      serialize<int16_t>(Borders, getTerrainCount(gv)); break;
+        case GV_CCV2: serialize<int16_t>(borders, 55); break;
+        case GV_TCV:  serialize<int16_t>(borders, 42); break;
+        default:      serialize<int16_t>(borders, getTerrainCount(gv)); break;
       }
     }
     else
     {
-      serialize<int16_t>(Borders, Borders.size());
+      serialize<int16_t>(borders, borders.size());
     }
   }
-  serialize<int16_t>(TerrainUnitID, TERRAIN_UNITS_SIZE);
-  serialize<int16_t>(TerrainUnitDensity, TERRAIN_UNITS_SIZE);
-  serialize<uint8_t>(TerrainUnitCentering, TERRAIN_UNITS_SIZE);
-  serialize<int16_t>(NumberOfTerrainUnitsUsed);
+  serialize<int16_t>(obj_types, TERRAIN_UNITS_SIZE);
+  serialize<int16_t>(obj_density, TERRAIN_UNITS_SIZE);
+  serialize<uint8_t>(obj_placement_flag, TERRAIN_UNITS_SIZE);
+  serialize<int16_t>(num_obj_type);
 
   if (gv < GV_SWGB)
   {

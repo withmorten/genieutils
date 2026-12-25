@@ -25,31 +25,31 @@
 namespace genie
 {
 
-class SoundItem : public ISerializable
+class RGE_Sound_Info : public ISerializable
 {
 public:
-  SoundItem();
-  virtual ~SoundItem();
+  RGE_Sound_Info();
+  virtual ~RGE_Sound_Info();
   virtual void setGameVersion(GameVersion gv);
 
   unsigned short getFileNameSize();
 
   /// File name of the resource
   /// 13 in games <= TC and 27 in games >= SWGB
-  std::string FileName = "";
+  std::string name = "";
 
   union
   {
     /// ID of the resource in the drs file, if -1 the sound file may be stored
     /// in the Sound directory.
-    int32_t ResourceID = -1;
+    int32_t resource_id = -1;
     int16_t ResourceIdS16;
   };
 
   /// Probability out of 100 that this item will be played
-  int16_t Probability = 100;
-  int16_t Civilization = -1; //not in aoe/ror
-  int16_t IconSet = -1;      //not in aoe/ror
+  int16_t percent = 100;
+  int16_t player_id = -1; //not in aoe/ror
+  int16_t culture = -1;      //not in aoe/ror
 
 private:
   virtual void serializeObject(void);
