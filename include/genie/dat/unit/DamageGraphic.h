@@ -36,7 +36,10 @@ public:
   virtual void setGameVersion(GameVersion gv);
 
   int16_t GraphicID = -1;
-  int16_t DamagePercent = 0;
+  uint8_t DamagePercent = 0;
+  /// The game writes DamagePercent as 16 bits, so this holds a stray copy of
+  /// ApplyMode or 0. Never used, only kept to save files unchanged.
+  uint8_t Padding = 0;
   uint8_t ApplyMode = 0;
 
 private:

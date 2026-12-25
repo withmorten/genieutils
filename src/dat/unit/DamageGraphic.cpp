@@ -43,7 +43,8 @@ void DamageGraphic::setGameVersion(GameVersion gv)
 void DamageGraphic::serializeObject(void)
 {
   serialize<int16_t>(GraphicID);
-  serialize<int16_t>(DamagePercent);
+  serialize<uint8_t>(DamagePercent);
+  serialize<uint8_t>(Padding);
   serialize<uint8_t>(ApplyMode);
 }
 
