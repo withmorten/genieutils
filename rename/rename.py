@@ -5,10 +5,12 @@
 
 Needs: python -m pip install libclang, Visual Studio, and genieutils, AGE and
 vendor next to each other. Both working trees are changed together, or not at
-all if anything looks wrong. The names are in names.txt.
+all if anything looks wrong. The names are in names.txt, the texts AGE shows in
+texts.txt.
 
-Keep the renamed code on its own branch, made from port. To bring changes from
-there back to port: commit them, undo, and copy over what differs from port.
+Keep the renamed code on its own branch, made from port. Rebuild everything
+after switching between the two. To bring changes from there back to port:
+commit them, undo, and copy over what differs from port.
 """
 import argparse
 import collections
@@ -180,6 +182,110 @@ def scan(job):
     return source, errors, edits, used, odd
 
 
+def read_texts(path):
+    """Returns [(kind, filter list, file, {(control, old text): new text})]."""
+    sections = []
+    for number, line in enumerate(open(path, encoding='utf8'), 1):
+        line = line.rstrip('\n')
+        header = re.fullmatch(r'\[(labels|filters|texts)(?: (\w+))? (\S+)\]', line)
+        label = re.fullmatch(r'(\w+(?:\[\w+\])?): (.+?) = (.+)', line)
+        text = re.fullmatch(r'"((?:[^"\\]|\\.)*)" = "((?:[^"\\]|\\.)*)"', line)
+        plain = re.fullmatch(r'(.+?) = (.+)', line)
+        if not line or line[0] == '#':
+            continue
+        if header:
+            sections.append((*header.groups(), {}))
+            continue
+        kind = sections[-1][0] if sections else None
+        found = {'labels': label, 'filters': plain, 'texts': text}.get(kind)
+        if not found:
+            sys.exit(f'{path}:{number}: cannot read this line')
+        control, old, new = found.groups() if kind == 'labels' else (None, *found.groups())
+        if (control, old) in sections[-1][3]:
+            sys.exit(f'{path}:{number}: listed twice')
+        sections[-1][3][control, old] = new
+    return sections
+
+
+def change_labels(text, table, undo, missing):
+    """Changes the texts of controls, except for spaces and the * around them."""
+    for (control, old), new in table.items():
+        if undo:
+            old, new = new, old
+        pattern = re.compile(re.escape(control) + r'\s*=\s*new\s+\w+\([^;"]*"((?:\\n| )*)' +
+                             re.escape(old) + r'(?= ?\*?")')
+        text, count = pattern.subn(lambda m: m[0][:len(m[0]) - len(old)] + new, text)
+        if count != 1:
+            missing.append(f'{control}: "{old}" found {count} times')
+    return text
+
+
+def change_filters(lists, text, name, table, undo, missing):
+    """Changes the names of search filters where they are listed and compared."""
+    names = {new: old for (_, old), new in table.items()} if undo else \
+        {old: new for (_, old), new in table.items()}
+    pattern = re.compile(name + r'_filters\.Add\("([^"]*)"\)')
+    listed = pattern.findall(lists)
+    after = [names.get(n, n) for n in listed]
+    missing += [f'{name} filter "{n}" does not exist' for n in names if n not in listed]
+    if len(set(after)) != len(set(listed)) or len(names) != len(table):
+        missing.append(f'Two {name} filters would get the same name')
+
+    def swap(match):
+        start, end = match.start(1) - match.start(), match.end(1) - match.start()
+        return match[0][:start] + names.get(match[1], match[1]) + match[0][end:]
+    return pattern.sub(swap, lists), re.sub(r'label\.compare\("([^"]*)"\)', swap, text)
+
+
+def change_texts(text, table, undo, missing):
+    """Changes whole strings. If the new one is not unique, a comment keeps the old one."""
+    names = {old: new for (_, old), new in table.items()}
+    literal = r'"((?:[^"\\\n]|\\.)*)"'
+    if not undo:
+        existing = collections.Counter(re.findall(literal, text))
+        shared = collections.Counter(names.values())
+        missing += [f'"{old}" does not exist' for old in names if not existing[old]]
+
+        def swap(match):
+            new = names.get(match[1])
+            if new is None:
+                return match[0]
+            unique = not existing[new] and shared[new] == 1
+            return f'"{new}"' if unique else f'"{new}" /* {match[1]} */'
+        return re.sub(literal, swap, text)
+
+    marked = set()
+
+    def swap_marked(match):
+        if names.get(match[2]) != match[1]:
+            return match[0]
+        marked.add(match[2])
+        return f'"\0{match[2]}"'
+    text = re.sub(literal + r' /\* (.*?) \*/', swap_marked, text)
+    back = {new: old for old, new in names.items() if old not in marked}
+    existing = set(re.findall(literal, text))
+    missing += [f'"{new}" does not exist' for new in back if new not in existing]
+    text = re.sub(literal, lambda m: f'"{back[m[1]]}"' if m[1] in back else m[0], text)
+    return text.replace('"\0', '"')
+
+
+def change_all_texts(read, path, undo):
+    """Returns the problems. read gives the text of a file as a list of one string."""
+    problems = []
+    steps = read_texts(path)
+    for kind, name, file, table in reversed(steps) if undo else steps:
+        missing, content = [], read(file)
+        if kind == 'labels':
+            content[0] = change_labels(content[0], table, undo, missing)
+        elif kind == 'filters':
+            lists = read('AGE_Frame/Lists.cpp')
+            lists[0], content[0] = change_filters(lists[0], content[0], name, table, undo, missing)
+        else:
+            content[0] = change_texts(content[0], table, undo, missing)
+        problems += [f'texts.txt: {file}: {m}' for m in missing]
+    return problems
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -245,22 +351,35 @@ def main():
                     if edits.setdefault(place, change) != change:
                         problems.append(f'{place}: both {edits[place]} and {change}')
     problems += [f'names.txt: {n} does not exist' for n in table if n not in used]
-    if problems:
-        print(*sorted(set(problems))[:60], sep='\n')
-        sys.exit(f'{len(set(problems))} problems, nothing was changed')
 
     files = collections.defaultdict(list)
     for (path, offset), (old, new) in edits.items():
         if old != new:
-            files[path].append((offset, old.encode(), new.encode()))
+            files[path].append((offset, old, new))
+    texts = {}
+
+    def read(path):
+        path = os.path.normcase(os.path.abspath(path))
+        if path not in texts:
+            # One character per byte, whatever the encoding is.
+            texts[path] = [open(path, encoding='latin1', newline='').read()]
+        return texts[path]
+
     for path, changes in files.items():
-        text = open(path, 'rb').read()
+        text = read(path)
         for offset, old, new in sorted(changes, reverse=True):
-            assert text[offset:offset + len(old)] == old
-            text = text[:offset] + new + text[offset + len(old):]
-        with open(path, 'wb') as file:
-            file.write(text)
-    print(f'{sum(map(len, files.values()))} names changed in {len(files)} files')
+            assert text[0][offset:offset + len(old)] == old
+            text[0] = text[0][:offset] + new + text[0][offset + len(old):]
+    problems += change_all_texts(lambda file: read(os.path.join(age, file)),
+                                 os.path.join(HERE, 'texts.txt'), options.action == 'undo')
+    if problems:
+        print(*sorted(set(problems))[:60], sep='\n')
+        sys.exit(f'{len(set(problems))} problems, nothing was changed')
+
+    for path, text in texts.items():
+        with open(path, 'w', encoding='latin1', newline='') as file:
+            file.write(text[0])
+    print(f'{sum(map(len, files.values()))} names changed in {len(texts)} files')
 
 
 if __name__ == '__main__':
